@@ -1,1 +1,134 @@
-/* joy module styles */
+/* ─────────────────────────────────────────────────────────────
+   Joy — the hobby engine. Tokens only (dark mode comes free).
+   Each hobby/kind carries a tone class .joy-t-<tone> that sets
+   --t (ink colour), --t-soft, --t-mist and a readable --t-ink.
+   ───────────────────────────────────────────────────────────── */
+
+.joy-t-sage     { --t: var(--sage);     --t-soft: var(--sage-soft);     --t-mist: var(--sage-mist); }
+.joy-t-blush    { --t: var(--blush);    --t-soft: var(--blush-soft);    --t-mist: var(--blush-mist); }
+.joy-t-lavender { --t: var(--lavender); --t-soft: var(--lavender-soft); --t-mist: var(--lavender-mist); }
+.joy-t-peach    { --t: var(--peach);    --t-soft: var(--peach-soft);    --t-mist: var(--peach-mist); }
+.joy-t-sky      { --t: var(--sky);      --t-soft: var(--sky-soft);      --t-mist: var(--sky-mist); }
+.joy-t-butter   { --t: var(--butter);   --t-soft: var(--butter-soft);   --t-mist: var(--butter-mist); }
+.joy-t-sage, .joy-t-blush, .joy-t-lavender, .joy-t-peach, .joy-t-sky, .joy-t-butter {
+  --t-ink: color-mix(in srgb, var(--t) 68%, var(--ink));
+}
+
+.joy .card-title em, .joy .display em { font-style: italic; }
+.joy .card-title em { color: var(--sage); font-weight: 400; }
+
+/* ───────── joy check ───────── */
+.joy-check {
+  border-radius: var(--r-xl); border-color: transparent; box-shadow: var(--shadow);
+  background: linear-gradient(160deg, var(--peach-mist), var(--blush-mist) 48%, var(--lavender-mist));
+}
+.joy-check .card-title { font-size: 23px; margin: 4px 0 12px; }
+.joy-moods { margin: 0 -18px; padding: 2px 18px 6px; gap: 8px; }
+.joy-mood {
+  width: 72px; height: 78px; flex-shrink: 0; border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  font-size: 12px; font-weight: 600; color: var(--ink-2);
+  background: color-mix(in srgb, var(--surface) 62%, transparent); border: 1px solid var(--line);
+  transition: background .2s var(--ease), border-color .2s, transform .15s var(--ease);
+}
+.joy-mood:active { transform: scale(.95); }
+.joy-mood.on { background: var(--surface); color: var(--ink); border-color: var(--sage); box-shadow: 0 0 0 3px var(--sage-soft), var(--shadow-sm); }
+.joy-mood-emoji { font-size: 26px; line-height: 1; }
+.joy-label { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); margin: 14px 0 8px; }
+.joy-seg { background: color-mix(in srgb, var(--surface) 55%, transparent); }
+.joy-seg button { padding: 0 4px; font-size: 13px; gap: 4px; }
+.joy-seg .seg-emoji { font-size: 13px; }
+.joy-times .chip { background: color-mix(in srgb, var(--surface) 70%, transparent); }
+.joy-times .chip.active { background: var(--ink); }
+
+/* ───────── suggestion cards ───────── */
+.joy-picks { gap: 12px; }
+.joy-pick {
+  display: flex; flex-direction: column; gap: 10px; padding: 16px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-sm);
+  animation: joy-rise .45s var(--ease) both;
+}
+.joy-pick:nth-child(2) { animation-delay: .06s; }
+.joy-pick:nth-child(3) { animation-delay: .12s; }
+.joy-pick.first { background: linear-gradient(150deg, var(--t-mist), var(--surface) 75%); border-color: color-mix(in srgb, var(--t) 22%, transparent); box-shadow: var(--shadow); }
+.joy-pick-main { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; }
+.joy-pick-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.joy-pick-name { font-family: var(--serif); font-size: 19px; font-weight: 500; line-height: 1.15; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.joy-pick-why { font-size: 13px; color: var(--ink-2); }
+.joy-pick-entry { font-size: 15px; line-height: 1.45; }
+.joy-kind { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--t-ink); margin-bottom: 4px; }
+.joy-pick-go { align-self: flex-start; }
+
+.joy-tile {
+  width: 48px; height: 48px; border-radius: 16px; flex-shrink: 0;
+  display: grid; place-items: center; font-size: 25px; line-height: 1;
+  background: var(--t-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t) 12%, transparent);
+}
+.joy-lvl {
+  display: inline-flex; align-items: center; white-space: nowrap; height: 24px; padding: 0 9px; border-radius: 999px;
+  font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: .02em;
+  background: var(--t-soft, var(--sage-soft)); color: var(--t-ink, var(--sage));
+}
+
+/* ───────── this week ───────── */
+.joy-week {
+  display: flex; align-items: center; gap: 16px; border-radius: var(--r-xl); border-color: transparent;
+  background: linear-gradient(150deg, var(--lavender-mist), var(--sky-mist));
+}
+.joy-week .ring-center { font-size: 28px; }
+.joy-week-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.joy-week-text .card-title { font-size: 19px; }
+.joy-week-text .card-sub { font-size: 13px; margin: 0 0 8px; }
+.joy-week-text .card-title em { color: var(--lavender); }
+.joy-streak { font-size: 12px; font-weight: 600; color: var(--ink-2); margin-top: 8px; }
+
+/* ───────── my hobbies ───────── */
+.joy-mine { display: flex; flex-direction: column; gap: 10px; border-radius: var(--r-lg); }
+.joy-mine-top { display: flex; align-items: center; gap: 12px; }
+.joy-mine-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.joy-mine-name { font-family: var(--serif); font-size: 18px; font-weight: 500; line-height: 1.2; }
+.joy-mine-sub { font-size: 12px; color: var(--ink-2); }
+.joy-mine-goal { font-size: 13.5px; color: var(--ink-2); line-height: 1.4; }
+.joy-mine-goal strong { color: var(--ink); font-weight: 600; }
+.joy-mine-bar { display: flex; align-items: center; gap: 10px; }
+.joy-mine-bar .bar { flex: 1; }
+.joy-mine-pct { font-size: 11px; font-weight: 600; color: var(--ink-3); white-space: nowrap; }
+.joy-empty .empty { padding: 18px 8px 10px; }
+.joy-resting { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 2px; }
+
+/* ───────── joy menu (Pinterest board) ───────── */
+.joy-cat-blurb { font-family: var(--serif); font-style: italic; color: var(--ink-2); font-size: 16px; padding: 0 2px; }
+.joy-board { columns: 2; column-gap: 12px; }
+.joy-pin {
+  display: inline-block; width: 100%; margin: 0 0 12px; break-inside: avoid; -webkit-column-break-inside: avoid;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden;
+  box-shadow: var(--shadow-sm); transition: transform .2s var(--ease), box-shadow .2s;
+}
+.joy-pin:active { transform: scale(.98); }
+.joy-pin-main { display: block; width: 100%; text-align: left; }
+.joy-pin-art {
+  position: relative; display: grid; place-items: center; overflow: hidden;
+  background: linear-gradient(160deg, var(--t-mist), var(--t-soft));
+}
+.joy-pin-art::before, .joy-pin-art::after { content: ""; position: absolute; border-radius: 999px; background: color-mix(in srgb, var(--surface) 45%, transparent); }
+.joy-pin-art::before { width: 70%; aspect-ratio: 1; left: -18%; top: -26%; }
+.joy-pin-art::after { width: 38%; aspect-ratio: 1; right: -8%; bottom: -12%; background: color-mix(in srgb, var(--t) 14%, transparent); }
+.joy-pin-emoji { position: relative; z-index: 1; font-size: 46px; line-height: 1; filter: drop-shadow(0 6px 10px color-mix(in srgb, var(--t) 30%, transparent)); }
+.joy-pin-body { display: flex; flex-direction: column; gap: 3px; padding: 11px 12px 2px; }
+.joy-pin-name { font-family: var(--serif); font-size: 17px; font-weight: 500; line-height: 1.15; }
+.joy-pin-tag { font-size: 12.5px; color: var(--ink-2); line-height: 1.35; }
+.joy-pin-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 10px 10px 12px; }
+.joy-pin-cat { font-size: 11px; font-weight: 600; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.joy-adopt {
+  display: inline-flex; align-items: center; gap: 3px; height: 28px; padding: 0 10px 0 8px; border-radius: 999px; flex-shrink: 0;
+  font-size: 12px; font-weight: 700; background: var(--t-soft); color: var(--t-ink); transition: transform .15s var(--ease);
+}
+.joy-adopt:active { transform: scale(.94); }
+.joy-pin .joy-lvl { height: 26px; font-size: 10.5px; padding: 0 8px; }
+
+.joy-ai { border-radius: var(--r-xl); display: flex; flex-direction: column; gap: 6px; }
+.joy-ai .ai-actions { margin-top: 6px; }
+.joy-nudge { font-family: var(--serif); font-style: italic; font-size: 17px; line-height: 1.4; color: var(--ink-2); text-align: center; padding: 6px 24px 4px; }
+.joy-nudge::before { content: "🌸"; display: block; font-style: normal; font-size: 18px; margin-bottom: 6px; }
+
+@keyframes joy-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
