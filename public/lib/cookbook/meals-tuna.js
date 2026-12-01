@@ -1,7 +1,7 @@
 // Family Kitchen: tuna meal ideas (plus salmon, occasionally). Every recipe serves 4.
 // Seasoning is always dried powders and herbs (see KITCHEN_RULES in lib/profile.js).
 // Tuna = tinned tuna in spring water, drained (3 × 145g tins feeds 4).
-// Creamy tuna fillings use Greek yoghurt, never mayonnaise-style dressings.
+// Creamy tuna fillings are made with Greek yoghurt.
 
 export const TUNA_MEALS = [
   {
@@ -21,7 +21,7 @@ export const TUNA_MEALS = [
       "Split the potatoes, fluff the insides with a fork and spoon in the tuna filling.",
       "Top with the cheese and return to the oven for 3–4 min to melt. Serve with the salad and cucumber.",
     ],
-    tips: ["Yoghurt makes a lighter, tangier ‘tuna mayo’ and nobody misses the real thing.", "A cupboard-staple dinner for the end of the week."],
+    tips: ["Greek yoghurt makes a lighter, tangier creamy tuna filling that kids love.", "A cupboard-staple dinner for the end of the week."],
     tags: ["budget", "kid-friendly", "air fryer"],
   },
   {
@@ -66,7 +66,7 @@ export const TUNA_MEALS = [
     id: "spicy-tuna-rice-bowl", name: "Tuna Rice Bowl", protein: "tuna", emoji: "🍙",
     carb: "Rice", veg: ["Cucumber", "Carrots", "Mixed salad"], seasoningId: "tuna-spicy", time: 25, serves: 4,
     ingredients: [
-      { item: "Basmati or sushi rice", amount: "300g" }, { item: "Tuna in spring water, drained", amount: "3 × 145g tins" },
+      { item: "Basmati rice", amount: "300g" }, { item: "Tuna in spring water, drained", amount: "3 × 145g tins" },
       { item: "Greek yoghurt", amount: "4 tbsp" }, { item: "Sweet chilli sauce", amount: "3 tbsp" },
       { item: "Soy sauce", amount: "2 tbsp" }, { item: "Chilli flakes", amount: "¼ tsp" },
       { item: "Smoked paprika", amount: "¼ tsp" }, { item: "Lemon juice", amount: "1 tbsp" },
@@ -143,5 +143,152 @@ export const TUNA_MEALS = [
     ],
     tips: ["The classic tuna melt, made in a wrap.", "Fold-over half-moons are easier to flip and to hold."],
     tags: ["30 min", "kid-friendly", "wrap", "budget"],
+  },
+  {
+    id: "spicy-tuna-fried-rice", name: "Spicy Tuna Fried Rice", protein: "tuna", emoji: "🌶️",
+    carb: "Rice", veg: ["Carrots", "Peppers"], seasoningId: "tuna-spicy", time: 20, serves: 4,
+    ingredients: [
+      { item: "Cooked rice, cold (from 300g dry rice)", amount: "about 750g" }, { item: "Tuna in spring water, drained", amount: "3 × 145g tins" },
+      { item: "Carrots, finely diced", amount: "2" }, { item: "Pepper, diced", amount: "1" },
+      { item: "Frozen peas", amount: "100g" }, { item: "Sweetcorn (frozen or tinned)", amount: "100g" },
+      { item: "Olive oil (or any cooking oil)", amount: "2 tbsp" }, { item: "Soy sauce", amount: "3 tbsp" },
+      { item: "Sweet chilli sauce", amount: "2 tbsp" }, { item: "Smoked paprika", amount: "½ tsp" },
+      { item: "Chilli flakes", amount: "¼–½ tsp" }, { item: "Garlic powder", amount: "1 tsp" },
+      { item: "Onion powder", amount: "1 tsp" },
+    ],
+    steps: [
+      "Heat the oil in a wok or large frying pan over a high heat. Stir-fry the carrots and pepper for 3 min, then the peas and sweetcorn for 2 min.",
+      "Add the cold rice, breaking up any clumps, and stir-fry for 4–5 min until piping hot all the way through.",
+      "Stir in the garlic powder, onion powder, smoked paprika and chilli flakes, then the soy and sweet chilli sauce.",
+      "Fold through the tuna in big flakes and toss for 1 min to warm through.",
+    ],
+    tips: ["A 20-minute store-cupboard dinner using up leftover rice. Cool rice within 1 hour and use within 24 hours.", "Add the chilli flakes to the grown-up bowls only if the kids like it mild."],
+    tags: ["30 min", "budget", "fakeaway"],
+  },
+  {
+    id: "chilli-tuna-tomato-spaghetti", name: "Chilli Tuna & Tomato Spaghetti", protein: "tuna", emoji: "🍝",
+    carb: "Pasta", veg: ["Tomatoes", "Peppers"], seasoningId: "tuna-spicy", time: 25, serves: 4,
+    ingredients: [
+      { item: "Spaghetti", amount: "400g" }, { item: "Tuna in spring water, drained", amount: "3 × 145g tins" },
+      { item: "Chopped tomatoes", amount: "2 × 400g tins" }, { item: "Tomato puree", amount: "1 tbsp" },
+      { item: "Pepper, diced", amount: "1" }, { item: "Olive oil", amount: "2 tbsp" },
+      { item: "Chilli flakes", amount: "½ tsp" }, { item: "Smoked paprika", amount: "1 tsp" },
+      { item: "Garlic powder", amount: "1 tsp" }, { item: "Onion powder", amount: "1 tsp" },
+      { item: "Dried oregano", amount: "1 tsp" }, { item: "Honey", amount: "1 tsp" },
+      { item: "Lemon juice", amount: "1 tbsp" }, { item: "Dried parsley", amount: "1 tbsp" },
+      { item: "Grated cheese", amount: "40g" },
+    ],
+    steps: [
+      "Cook the spaghetti in a large pan of boiling salted water for 10–12 min. Save a mug of the water, then drain.",
+      "Meanwhile fry the pepper in the oil over a medium heat for 3 min. Stir in the chilli flakes, smoked paprika, garlic powder, onion powder, oregano and tomato puree for 30 sec.",
+      "Add the chopped tomatoes, honey and ½ tsp salt and simmer for 10 min until thick.",
+      "Stir in the tuna, lemon juice and parsley. Toss with the spaghetti and a splash of pasta water, and serve with the cheese.",
+    ],
+    tips: ["Store-cupboard heroes: tins of tuna and tomatoes plus a packet of pasta.", "Halve the chilli flakes for a family-mild version."],
+    tags: ["30 min", "budget"],
+  },
+  {
+    id: "tuna-kisir-bulgur-salad", name: "Tuna Kısır (Turkish Bulgur Salad)", protein: "tuna", emoji: "🌿",
+    carb: "Bulgur", veg: ["Tomatoes", "Cucumber", "Peppers", "Lettuce"], seasoningId: "tuna-mediterranean", time: 35, serves: 4,
+    ingredients: [
+      { item: "Bulgur wheat", amount: "250g" }, { item: "Tuna in spring water, drained", amount: "3 × 145g tins" },
+      { item: "Tomato puree", amount: "2 tbsp" }, { item: "Olive oil", amount: "4 tbsp" },
+      { item: "Lemon juice", amount: "4 tbsp" }, { item: "Pul biber", amount: "1 tsp" },
+      { item: "Cumin", amount: "½ tsp" }, { item: "Dried mint", amount: "1 tsp" },
+      { item: "Dried parsley", amount: "2 tbsp" }, { item: "Dried oregano", amount: "½ tsp" },
+      { item: "Tomatoes, finely diced", amount: "3" }, { item: "Cucumber, finely diced", amount: "1" },
+      { item: "Pepper, finely diced", amount: "1" }, { item: "Lettuce leaves (little gem), to scoop", amount: "2 heads" },
+    ],
+    steps: [
+      "Put the bulgur in a pan with 500ml boiling water and a pinch of salt. Cover and simmer on the lowest heat for 10 min, then rest off the heat for 10 min. (Fine bulgur only needs soaking in the boiling water for 20 min.)",
+      "While it’s still warm, stir in the tomato puree, oil, lemon juice, pul biber, cumin, mint, parsley, oregano and ½ tsp salt until the bulgur is evenly red. Spread out to cool for 10 min.",
+      "Fold in the tomatoes, cucumber and pepper, then the tuna in big flakes.",
+      "Serve in a big bowl with little gem leaves for scooping.",
+    ],
+    tips: ["Kısır is a much-loved Turkish salad, and adding tuna makes it a full meal.", "Even better the next day once the flavours soak in; perfect for lunches."],
+    tags: ["lunchbox", "turkish", "budget"],
+  },
+  {
+    id: "tuna-sweet-potato-fishcakes", name: "Tuna & Sweet Potato Fishcakes", protein: "tuna", emoji: "🐟",
+    carb: "Sweet potatoes", veg: ["Broccoli", "Mixed salad"], seasoningId: "tuna-lemon-pepper", time: 50, serves: 4,
+    ingredients: [
+      { item: "Sweet potatoes", amount: "600g (2–3 medium)" }, { item: "Tuna in spring water, well drained", amount: "3 × 145g tins" },
+      { item: "Grated cheese", amount: "40g" }, { item: "Dried breadcrumbs", amount: "60g" },
+      { item: "Lemon juice", amount: "1 tbsp" }, { item: "Black pepper", amount: "½ tsp" },
+      { item: "Dried parsley", amount: "1 tbsp" }, { item: "Garlic powder", amount: "½ tsp" },
+      { item: "Onion powder", amount: "½ tsp" }, { item: "Olive oil", amount: "2 tbsp" },
+      { item: "Broccoli, florets", amount: "300g" }, { item: "Mixed salad leaves", amount: "1 bag (120g)" },
+      { item: "Greek yoghurt + lemon juice dip", amount: "150g + 1 tbsp" },
+    ],
+    steps: [
+      "Prick the sweet potatoes and microwave for 8–10 min until soft (or bake at 200°C (180°C fan) for 45 min). Cool for 10 min, then scoop out and mash the flesh.",
+      "Mix the mash with the tuna, cheese, 20g breadcrumbs, the lemon juice, black pepper, parsley, garlic powder, onion powder and ½ tsp salt. Shape into 8 cakes and chill for 15 min so they hold together.",
+      "Press the cakes into the remaining breadcrumbs on both sides and brush or drizzle with the oil.",
+      "Air fry at 200°C for 10–12 min, turning carefully halfway (or bake on a lined tray at 220°C (200°C fan) for 18–20 min) until golden and hot through.",
+      "Steam the broccoli for 4–5 min. Serve the fishcakes with broccoli, salad and the lemony yoghurt dip.",
+    ],
+    tips: ["The sweet potato, cheese and crumbs bind them, no extra binder needed.", "Freeze uncooked cakes on a tray, then bag them up. Cook from frozen at 200°C for 15–18 min."],
+    tags: ["air fryer", "kid-friendly", "batch"],
+  },
+  {
+    id: "sweet-chilli-salmon-rice", name: "Sweet Chilli Salmon & Rice", protein: "salmon", emoji: "🍣",
+    carb: "Rice", veg: ["Broccoli", "Cucumber", "Carrots"], seasoningId: "tuna-spicy", time: 25, serves: 4,
+    ingredients: [
+      { item: "Salmon fillets", amount: "4 (about 125g each)" }, { item: "Basmati rice", amount: "300g" },
+      { item: "Broccoli, florets", amount: "250g" }, { item: "Cucumber, in batons", amount: "½" },
+      { item: "Carrot, grated", amount: "1" }, { item: "Sweet chilli sauce", amount: "4 tbsp" },
+      { item: "Soy sauce", amount: "2 tbsp" }, { item: "Lemon juice", amount: "1 tbsp" },
+      { item: "Smoked paprika", amount: "½ tsp" }, { item: "Garlic powder", amount: "½ tsp" },
+      { item: "Chilli flakes (optional)", amount: "a pinch" },
+    ],
+    steps: [
+      "Heat the oven to 200°C (180°C fan). Mix 3 tbsp sweet chilli sauce, 1 tbsp soy, the lemon juice, smoked paprika and garlic powder.",
+      "Put the salmon on a lined tray, spoon over the glaze and bake for 12–15 min (or air fry at 180°C for 9–11 min) until it flakes easily.",
+      "Meanwhile cook the rice in a large pan of boiling salted water for 10–12 min, adding the broccoli for the last 4 min. Drain.",
+      "Serve the salmon on the rice with broccoli, cucumber and carrot. Drizzle with the remaining sweet chilli and soy, plus chilli flakes for the grown-ups.",
+    ],
+    tips: ["Salmon is cooked when it turns opaque and flakes easily with a fork.", "Line the tray: the sweet glaze sticks."],
+    tags: ["30 min", "air fryer", "kid-friendly"],
+  },
+  {
+    id: "lemon-herb-salmon-traybake", name: "Lemon Herb Salmon & Sweet Potato Traybake", protein: "salmon", emoji: "🍋",
+    carb: "Sweet potatoes", veg: ["Broccoli", "Tomatoes"], seasoningId: "chicken-lemon-herb", time: 40, serves: 4,
+    ingredients: [
+      { item: "Salmon fillets", amount: "4 (about 125g each)" }, { item: "Sweet potatoes, in 2cm chunks", amount: "700g" },
+      { item: "Broccoli, florets", amount: "250g" }, { item: "Cherry tomatoes", amount: "250g" },
+      { item: "Olive oil", amount: "3 tbsp" }, { item: "Lemon juice", amount: "2 tbsp" },
+      { item: "Garlic powder", amount: "1 tsp" }, { item: "Dried oregano", amount: "1 tsp" },
+      { item: "Dried thyme", amount: "½ tsp" }, { item: "Dried parsley", amount: "1 tbsp" },
+      { item: "Paprika", amount: "½ tsp" },
+    ],
+    steps: [
+      "Heat the oven to 220°C (200°C fan). Toss the sweet potato with 2 tbsp oil, the paprika and ½ tsp salt on a large tray and roast for 20 min.",
+      "Mix the remaining oil, lemon juice, garlic powder, oregano, thyme, parsley, a pinch of salt and black pepper.",
+      "Add the broccoli and tomatoes to the tray and toss. Nestle in the salmon, skin-side down, and spoon the lemon-herb mix over the fish.",
+      "Roast for 12–15 min until the salmon flakes easily and the sweet potato is golden.",
+    ],
+    tips: ["One tray, one washing-up job.", "Leftover salmon flaked into pasta with yoghurt and lemon makes a great lunch."],
+    tags: ["one-tray", "kid-friendly"],
+  },
+  {
+    id: "lemon-pepper-salmon-pasta", name: "Lemon Pepper Salmon Pasta", protein: "salmon", emoji: "🐠",
+    carb: "Pasta", veg: ["Broccoli", "Tomatoes"], seasoningId: "tuna-lemon-pepper", time: 25, serves: 4,
+    ingredients: [
+      { item: "Salmon fillets", amount: "3 (about 375g)" }, { item: "Pasta (penne or fusilli)", amount: "400g" },
+      { item: "Broccoli, small florets", amount: "250g" }, { item: "Cherry tomatoes, halved", amount: "200g" },
+      { item: "Frozen peas", amount: "100g" }, { item: "Butter", amount: "25g" },
+      { item: "Lemon juice", amount: "3 tbsp" }, { item: "Black pepper", amount: "1 tsp" },
+      { item: "Garlic powder", amount: "½ tsp" }, { item: "Dried parsley", amount: "1 tbsp" },
+      { item: "Greek yoghurt", amount: "150g" }, { item: "Grated cheese", amount: "40g" },
+      { item: "Olive oil", amount: "1 tsp" },
+    ],
+    steps: [
+      "Rub the salmon with the oil, ½ tsp black pepper and a pinch of salt. Air fry at 180°C for 9–11 min (or bake at 200°C (180°C fan) for 12–15 min) until it flakes easily.",
+      "Meanwhile cook the pasta in boiling salted water for 10–12 min, adding the broccoli and peas for the last 4 min. Save a mug of water, then drain.",
+      "In the empty pan, melt the butter with the tomatoes for 2 min. Take off the heat and stir in the lemon juice, remaining black pepper, garlic powder, yoghurt, cheese and a splash of pasta water.",
+      "Toss the pasta and veg through the sauce, then flake in the salmon in big pieces and scatter with parsley.",
+    ],
+    tips: ["Three fillets stretch to feed four when flaked through pasta.", "Swap the salmon for 2 tins of tuna for a budget version."],
+    tags: ["30 min", "kid-friendly"],
   },
 ];
