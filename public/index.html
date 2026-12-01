@@ -1,32 +1,43 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#7C3AED" />
+  <meta name="theme-color" content="#F7F2EB" />
   <meta name="color-scheme" content="light dark" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="LifeOS" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Life Bloom" />
   <meta name="format-detection" content="telephone=no" />
-  <meta name="description" content="Plan your day, journal your thoughts, build habits, hit goals." />
-
-  <title>LifeOS — Planner Journal</title>
+  <meta name="description" content="A calm, adaptive life system: plan, nourish, move, play, recover and bloom." />
+  <title>Life Bloom</title>
 
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-180.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
-  <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..600,50;1,9..144,400..600,50&display=swap" />
 
   <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/styles/home.css" />
+  <link rel="stylesheet" href="/styles/plan.css" />
+  <link rel="stylesheet" href="/styles/food.css" />
+  <link rel="stylesheet" href="/styles/kitchen.css" />
+  <link rel="stylesheet" href="/styles/move.css" />
+  <link rel="stylesheet" href="/styles/joy.css" />
+  <link rel="stylesheet" href="/styles/reset.css" />
+  <link rel="stylesheet" href="/styles/me.css" />
+  <link rel="stylesheet" href="/styles/body.css" />
+  <link rel="stylesheet" href="/styles/settings.css" />
 </head>
 <body>
-  <div id="app" aria-live="polite">
-    <div class="boot">
-      <div class="boot-dot"></div>
-      <p>Loading LifeOS…</p>
-    </div>
+  <div id="app">
+    <div class="boot"><div class="boot-inner"><div class="boot-flower">🌸</div><p class="boot-word">blooming…</p></div></div>
   </div>
+  <noscript>Life Bloom needs JavaScript switched on.</noscript>
   <script type="module" src="/app.js"></script>
 </body>
 </html>

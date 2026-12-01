@@ -1,41 +1,34 @@
-const VERSION = "lifeos-v2";
-const SHELL = [
-  "/",
-  "/index.html",
-  "/styles.css",
-  "/app.js",
-  "/manifest.webmanifest",
-  "/icons/icon-180.png",
-  "/icons/icon-192.png",
-  "/icons/icon-512.png",
-  "/lib/db.js",
-  "/lib/store.js",
-  "/lib/ui.js",
-  "/lib/utils.js",
-  "/lib/haptic.js",
-  "/lib/install.js",
-  "/views/today.js",
-  "/views/planner.js",
-  "/views/journal.js",
-  "/views/habits.js",
-  "/views/goals.js",
-  "/views/insights.js",
-  "/views/settings.js",
-  "/views/sheets.js",
+// Offline-first service worker.
+//  - Precaches the app shell + every module on install (works offline from day one).
+//  - Same-origin GETs: stale-while-revalidate (instant load, quiet updates).
+//  - Google Fonts: cache-first.
+//  - /api/*: always network (never cached).
+const VERSION = "bloom-v1";
+const SHELL = self.__PRECACHE || [
+  "/", "/index.html", "/styles.css", "/app.js", "/manifest.webmanifest",
+  "/icons/icon-180.png", "/icons/icon-192.png", "/icons/icon-512.png",
+  "/vendor/preact-htm.js",
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(VERSION).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting())
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(VERSION);
+    let list = SHELL;
+    try {
+      const r = await fetch("/precache.json", { cache: "no-store" });
+      if (r.ok) list = [...new Set([...SHELL, ...(await r.json())])];
+    } catch (_) {}
+    await Promise.all(list.map((u) => cache.add(new Request(u, { cache: "reload" })).catch(() => {})));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
-  );
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k !== VERSION && k !== "bloom-fonts").map((k) => caches.delete(k)));
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener("fetch", (event) => {
@@ -43,33 +36,39 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
 
-  // Network-first for the HTML shell so updates land quickly.
-  if (req.mode === "navigate") {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(VERSION).then((c) => c.put("/index.html", copy));
-          return res;
-        })
-        .catch(() => caches.match("/index.html"))
-    );
+  if (url.origin === location.origin && url.pathname.startsWith("/api/")) return;
+
+  if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
+    event.respondWith((async () => {
+      const cache = await caches.open("bloom-fonts");
+      const hit = await cache.match(req);
+      if (hit) return hit;
+      try { const res = await fetch(req); cache.put(req, res.clone()); return res; }
+      catch (_) { return hit || Response.error(); }
+    })());
     return;
   }
 
-  // Cache-first for everything else under our origin.
-  if (url.origin === location.origin) {
-    event.respondWith(
-      caches.match(req).then((cached) =>
-        cached ||
-        fetch(req).then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(VERSION).then((c) => c.put(req, copy));
-          }
-          return res;
-        }).catch(() => cached)
-      )
-    );
+  if (url.origin !== location.origin) return;
+
+  if (req.mode === "navigate") {
+    event.respondWith((async () => {
+      const cache = await caches.open(VERSION);
+      try {
+        const res = await fetch(req);
+        if (res.ok) cache.put("/index.html", res.clone());
+        return res;
+      } catch (_) {
+        return (await cache.match("/index.html")) || (await cache.match("/")) || Response.error();
+      }
+    })());
+    return;
   }
+
+  event.respondWith((async () => {
+    const cache = await caches.open(VERSION);
+    const hit = await cache.match(req, { ignoreSearch: true });
+    const net = fetch(req).then((res) => { if (res.ok) cache.put(req, res.clone()); return res; }).catch(() => null);
+    return hit || (await net) || Response.error();
+  })());
 });
