@@ -1,89 +1,151 @@
-import { signal } from "https://esm.sh/@preact/signals@1.2.3";
+// App state. Every collection is a signal holding an array, mirrored to
+// IndexedDB. The App component re-renders on any change, so views simply
+// read `state.<collection>.value` and call `upsert` / `remove`.
+
+import { signal } from "./signal.js";
 import * as db from "./db.js";
+import { dateKey, uuid } from "./utils.js";
+import { DEFAULT_EQUIPMENT } from "./profile.js";
 
-export const state = {
-  entries: signal([]),
-  tasks: signal([]),
-  habits: signal([]),
-  habitLogs: signal([]),
-  goals: signal([]),
-  moods: signal([]),
-  userName: signal(""),
-  themePref: signal("system"),
-  reminderHour: signal(21),
-  reminderEnabled: signal(false),
-  hasOnboarded: signal(false),
-  ready: signal(false),
+export const COLLECTIONS = db.STORES.filter((s) => s !== "kv");
+
+export const DEFAULT_PREFS = {
+  userName: "",
+  themePref: "system",          // "system" | "light" | "dark"
+  hasOnboarded: false,
+  targets: { waterMl: 2000, sleepH: 8, steps: 8000, glassMl: 250 },
+  equipment: DEFAULT_EQUIPMENT,
+  defaultDayType: "work",
+  showNumbers: false,           // food: show kcal/macros (off by default — structure, not obsession)
+  washDay: "sun",               // curly-hair wash day (mon..sun) for workout planning
+  reminderHour: 21,
+  reminderEnabled: false,
+  aiEndpoint: "/api/aura",
+  aiEnabled: true,
+  seenTips: {},
 };
 
-const STORE_FOR = {
-  entries: "entries",
-  tasks: "tasks",
-  habits: "habits",
-  habitLogs: "habitLogs",
-  goals: "goals",
-  moods: "moods",
-};
+export const state = Object.fromEntries(COLLECTIONS.map((c) => [c, signal([])]));
+state.prefs = signal({ ...DEFAULT_PREFS });
+state.ready = signal(false);
+
+// Legacy aliases used by the original views (read-only views of prefs).
+Object.defineProperty(state, "userName", { get: () => ({ get value() { return state.prefs.value.userName; } }) });
+Object.defineProperty(state, "themePref", { get: () => ({ get value() { return state.prefs.value.themePref; } }) });
+Object.defineProperty(state, "hasOnboarded", { get: () => ({ get value() { return state.prefs.value.hasOnboarded; } }) });
+Object.defineProperty(state, "reminderHour", { get: () => ({ get value() { return state.prefs.value.reminderHour; } }) });
+Object.defineProperty(state, "reminderEnabled", { get: () => ({ get value() { return state.prefs.value.reminderEnabled; } }) });
+
+/** Subscribe to every signal; returns an unsubscribe. */
+export function subscribeAll(fn) {
+  const offs = [...COLLECTIONS.map((c) => state[c].subscribe(fn)), state.prefs.subscribe(fn), state.ready.subscribe(fn)];
+  return () => offs.forEach((o) => o());
+}
+
+const LEGACY_KV = ["userName", "themePref", "reminderHour", "reminderEnabled", "hasOnboarded"];
 
 export async function load() {
-  for (const key of Object.keys(STORE_FOR)) {
-    state[key].value = await db.getAll(STORE_FOR[key]);
+  for (const c of COLLECTIONS) {
+    try { state[c].value = await db.getAll(c); } catch (e) { console.warn("load", c, e); }
   }
-  state.userName.value = (await db.kvGet("userName", "")) || "";
-  state.themePref.value = (await db.kvGet("themePref", "system")) || "system";
-  state.reminderHour.value = Number(await db.kvGet("reminderHour", 21)) || 21;
-  state.reminderEnabled.value = Boolean(await db.kvGet("reminderEnabled", false));
-  state.hasOnboarded.value = Boolean(await db.kvGet("hasOnboarded", false));
+  let prefs = await db.kvGet("prefs", null);
+  if (!prefs) {
+    // migrate v1 individual kv keys
+    prefs = { ...DEFAULT_PREFS };
+    for (const k of LEGACY_KV) {
+      const v = await db.kvGet(k, undefined);
+      if (v !== undefined && v !== null) prefs[k] = v;
+    }
+  }
+  state.prefs.value = { ...DEFAULT_PREFS, ...prefs, targets: { ...DEFAULT_PREFS.targets, ...(prefs.targets || {}) } };
   state.ready.value = true;
 }
 
-export async function setKV(key, value) {
-  state[key].value = value;
-  await db.kvSet(key, value);
+/** Merge a patch into prefs and persist. */
+export async function setPrefs(patch) {
+  const next = { ...state.prefs.value, ...patch };
+  state.prefs.value = next;
+  await db.kvSet("prefs", next);
+  return next;
 }
+export const setPref = (key, value) => setPrefs({ [key]: value });
+/** Legacy: setKV("userName", "Kerms") */
+export const setKV = (key, value) => setPrefs({ [key]: value });
 
 export async function upsert(collection, item) {
-  const store = STORE_FOR[collection];
-  if (!store) throw new Error("unknown collection: " + collection);
-  const saved = await db.put(store, item);
+  if (!state[collection] || !COLLECTIONS.includes(collection)) throw new Error("unknown collection: " + collection);
+  const now = new Date().toISOString();
+  const rec = { createdAt: now, ...item, id: item.id || uuid(), updatedAt: now };
+  await db.put(collection, rec);
   const list = state[collection].value.slice();
-  const idx = list.findIndex((x) => x.id === saved.id);
-  if (idx >= 0) list[idx] = saved;
-  else list.push(saved);
+  const i = list.findIndex((x) => x.id === rec.id);
+  if (i >= 0) list[i] = rec; else list.push(rec);
   state[collection].value = list;
-  return saved;
+  return rec;
+}
+
+export async function upsertMany(collection, items) {
+  const now = new Date().toISOString();
+  const recs = items.map((it) => ({ createdAt: now, ...it, id: it.id || uuid(), updatedAt: now }));
+  await db.bulkPut(collection, recs);
+  const byId = new Map(state[collection].value.map((x) => [x.id, x]));
+  recs.forEach((r) => byId.set(r.id, r));
+  state[collection].value = [...byId.values()];
+  return recs;
 }
 
 export async function remove(collection, id) {
-  const store = STORE_FOR[collection];
-  await db.remove(store, id);
+  await db.remove(collection, id);
   state[collection].value = state[collection].value.filter((x) => x.id !== id);
 }
 
-export async function eraseAll() {
-  await db.clearAll();
-  for (const key of Object.keys(STORE_FOR)) state[key].value = [];
-  state.hasOnboarded.value = false;
-  state.userName.value = "";
+export const byId = (collection, id) => state[collection].value.find((x) => x.id === id) || null;
+
+/* ───────────── the day record ─────────────
+   One per local date, id "YYYY-MM-DD". Shared by Home, Food, Move, Reset…
+   {
+     id, dayType, mode ("flow"|"soft"|"battery"|"mvd"), modeLocked (bool: user chose it),
+     mood (MOODS id), energy (ENERGY id), health (HEALTH_MODES id),
+     focus (string), morning: {[stepId]: true}, evening: {[stepId]: true}, mvd: {[itemId]: true},
+     waterMl, sleepH, steps, notes, checkinAt
+   }
+*/
+export function getDay(key = dateKey()) {
+  return state.days.value.find((d) => d.id === key) || { id: key };
 }
+export async function updateDay(patch, key = dateKey()) {
+  const cur = getDay(key);
+  return upsert("days", { ...cur, ...patch, id: key });
+}
+/** Add to a numeric field on a day record (e.g. waterMl). */
+export async function bumpDay(field, amount, key = dateKey()) {
+  const cur = getDay(key);
+  return updateDay({ [field]: Math.max(0, (Number(cur[field]) || 0) + amount) }, key);
+}
+
+/* ───────────── import / export ───────────── */
 
 export async function exportJSON() {
   const data = await db.exportAll();
-  return JSON.stringify(data, null, 2);
+  return JSON.stringify({ app: "life-bloom", version: 3, exportedAt: new Date().toISOString(), ...data }, null, 2);
 }
 
 export async function importJSON(text) {
   const parsed = JSON.parse(text);
   let count = 0;
-  for (const key of Object.keys(STORE_FOR)) {
-    const store = STORE_FOR[key];
-    const items = Array.isArray(parsed[key] ?? parsed[store]) ? (parsed[key] ?? parsed[store]) : [];
-    for (const item of items) {
-      if (!item) continue;
-      await db.put(store, item);
-      count += 1;
-    }
-    state[key].value = await db.getAll(store);
+  for (const c of COLLECTIONS) {
+    const items = Array.isArray(parsed[c]) ? parsed[c].filter(Boolean) : [];
+    if (items.length) { await db.bulkPut(c, items); count += items.length; }
+    state[c].value = await db.getAll(c);
   }
+  const kv = Array.isArray(parsed.kv) ? parsed.kv : [];
+  const prefsRow = kv.find((r) => r.id === "prefs");
+  if (prefsRow) await setPrefs(prefsRow.value);
   return count;
+}
+
+export async function eraseAll() {
+  await db.clearAll();
+  for (const c of COLLECTIONS) state[c].value = [];
+  state.prefs.value = { ...DEFAULT_PREFS };
 }

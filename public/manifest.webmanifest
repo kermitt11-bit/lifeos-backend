@@ -1,26 +1,24 @@
 {
-  "name": "LifeOS — Planner Journal",
-  "short_name": "LifeOS",
-  "description": "Plan your day, journal your thoughts, build habits, hit goals.",
-  "start_url": "/",
+  "name": "Life Bloom",
+  "short_name": "Life Bloom",
+  "description": "A calm, adaptive life system: plan, nourish, move, play, recover and bloom.",
+  "id": "/",
+  "start_url": "/#/home",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0B0B12",
-  "theme_color": "#7C3AED",
-  "categories": ["productivity", "lifestyle"],
+  "background_color": "#F7F2EB",
+  "theme_color": "#F7F2EB",
+  "lang": "en-GB",
+  "categories": ["lifestyle", "health", "productivity"],
   "icons": [
-    {
-      "src": "/icons/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Reset", "short_name": "Reset", "url": "/#/reset" },
+    { "name": "Food", "short_name": "Food", "url": "/#/food" },
+    { "name": "Plan", "short_name": "Plan", "url": "/#/plan" }
   ]
 }

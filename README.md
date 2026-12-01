@@ -1,133 +1,48 @@
-# LifeOS — Planner Journal
+# Life Bloom 🌸
 
-A planner + journal you can use today on iPhone (PWA, no Mac required) **and**
-a full native iOS SwiftUI app for when you have Xcode access. Both share the
-same feature surface; both store data locally on-device.
+A calm, adaptive life system that lives on your iPhone: **plan, nourish, move, play, recover and bloom.**
+No accounts, no setup. It saves and remembers everything on your phone, and works offline.
 
-```
-.
-├── public/               # PWA — open in Safari, "Add to Home Screen"
-├── ios/                  # Native iOS app (SwiftUI, iOS 17+)
-│   ├── LifeOS.xcodeproj
-│   └── LifeOS/
-└── api/                  # Express backend (optional sync target)
-    └── index.js
-```
+> This app brings together every Life OS idea from earlier sessions (the planner journal,
+> the six-system dashboard, the meals tool, the 10-module master prompt and the family
+> cookbook) into **one** app. New work should build on it. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
-## Install on iPhone (no Mac, ~30 seconds)
+## Put it on your iPhone (once, about 30 seconds)
 
-This repo deploys to Vercel automatically. Once the latest commit is live:
+1. Open the app's link in **Safari**.
+2. Tap **Share** → **Add to Home Screen** → **Add**.
+3. Open it from your home screen. It runs full-screen, works offline and keeps your data.
 
-1. Open the deploy URL in **Safari** on your iPhone
-   (e.g. `https://lifeos-backend-*.vercel.app/`)
-2. Tap the **Share** icon → **Add to Home Screen** → **Add**
-3. Launch from your home screen — it now runs full-screen like a native app,
-   saves your data to the phone (IndexedDB), and works offline.
+## What's inside
 
-Your data lives in your phone's storage. Nothing leaves the device.
+| Tab | What it does |
+|---|---|
+| **Home** | Daily Flow. *"What version of today are we running?"* Full Flow, Soft Day, Battery Saver or Minimum Viable Day. Mood and energy check-in, sleep/steps/water rings, weather, **"Right now"** (the next best step), today's focus, morning reset / evening wind-down, next meal, move, joy, habits, Bloom level. |
+| **Plan** | Preset vs actual. Your original plan always stays visible. Move, skip, replace, reschedule or add notes without deleting anything. Day templates for work, WFH, weekend, gym and rest days, plus to-dos. |
+| **Food** | Structure, not restriction. A regular eating rhythm built from what you already have (no shopping needed), **no eggs**, explicit portions, closest-meal fallbacks, hunger and fullness check-ins, the Snack Box (treats live here, on purpose), Craving SOS and the portion guide. |
+| **Food → Family Kitchen** | The family cookbook: cooking basics, seasoning cheat sheets, 85+ dinners (chicken, beef, lamb, steak, tuna) for four, a 4-week rotation with shopping lists, and Mix & Match. Onion and garlic powder only, no alcohol, printable. |
+| **Move** | Workouts matched to energy, time and equipment (low → gentle walk, medium → 15–20 min, high → 30–45 min). Lazy gym, incline walks, Pilates, dumbbell strength, period/crash mode, 15-minute emergency sessions, guided mode, and a curly-hair wash-day planner. |
+| **Joy** | Hobbies as a real pillar. Suggestions by mood, energy and time, each with a 5-minute start, a practice session and a deep session, plus progression paths. |
+| **Me** | **Bloom** (XP, levels, Seedling → Sanctuary, soft streaks, recovery wins, glow check-ins, achievements), weekly/monthly **Reviews**, **Health** (water, sleep, steps, supplements), **Habits** (soft streaks, planned vs actual), **Journal**, **Goals**, **Settings**. |
+| **Reset** (top bar) | Recovery Mode for "I binged", "I skipped gym", "My room exploded", "I feel ugly", "I'm exhausted", "I wasted the day", overwhelmed, anxious, low and period days. Also breathing, grounding and 10-minute room resets. Recovering earns the most XP. |
+| **Ask** (top bar) | Coach. Built-in answers work offline. One tap opens **ChatGPT** or **Claude** with a prompt that already knows your rules. |
 
-## What's in the app
+## Connecting your apps
 
-Five tabs cover the daily planner-journal loop:
+- **Apple Health**: Settings → Integrations has a step-by-step iOS Shortcut. It opens
+  `…/#/import?steps=…&sleep=…&water=…` and the app logs it.
+- **JustFit / MyNetDiary**: paste a session or daily summary in Settings → Integrations.
+- **ChatGPT / Claude**: every AI button opens your own app with a ready-made prompt. No keys.
+- **Optional in-app coach**: add `ANTHROPIC_API_KEY` in Vercel → Project → Settings →
+  Environment Variables. Everything works without it.
 
-- **Today** — greeting, mood check-in, today's tasks, overdue work, reflection
-  prompt, habit chips with a streak counter.
-- **Planner** — week strip, list mode and time-blocked schedule, task
-  priorities, categories, subtasks, reminders, estimates vs. actuals.
-- **Journal** — mood + gratitude + highlights + challenges + tomorrow's focus,
-  rotating reflection prompts, full search, tag filtering, month grouping,
-  streak/word-count stats.
-- **Habits** — daily/weekly cadence, target per week, 14-day strip,
-  12-week heatmap, streaks, custom icon + color, optional reminder.
-- **Insights** — mood trend chart, daily task completion bars, time-by-category,
-  habit consistency, goal progress (Swift Charts).
+## Tech
 
-Plus **Goals** (timeframe, area, progress slider, milestones, linked tasks) and
-**Settings** (theme, evening journal reminder, JSON export, local data wipe,
-optional backend sync).
-
-Everything is **local-first** via SwiftData. Sync is opt-in.
-
-## Open & run the iOS app
-
-Requirements: macOS with Xcode 15.0+ and an iOS 17 simulator or device.
+- Static PWA in `public/`: Preact + htm (vendored, so there's no CDN at runtime and no build step), IndexedDB, service worker.
+- Deployed by Vercel (`vercel.json` → `outputDirectory: public`). `api/aura.js` is the optional coach; `api/index.js` is the legacy optional Supabase sync API.
+- After adding or removing files in `public/`, run `node scripts/build-precache.mjs` (it updates the offline cache list).
+- `ios/` holds the earlier native SwiftUI project (needs a Mac and Xcode). The PWA is the primary app.
 
 ```bash
-open ios/LifeOS.xcodeproj
+cd public && python3 -m http.server 8765   # then open http://localhost:8765
 ```
-
-Then `⌘R` to build and run. The first launch shows a 4-step onboarding;
-after that you land on the Today tab.
-
-### Bundle identifier
-
-The default bundle ID is `com.lifeos.planner`. To deploy to a physical
-device, change it under **Signing & Capabilities → Bundle Identifier** and
-set your Development Team.
-
-### Notifications
-
-The first time you tap "Request notification permission" in Settings the
-system prompt appears. Task reminders, habit reminders, and a nightly
-journal reminder are all scheduled through `UNUserNotificationCenter`.
-
-## Backend (optional)
-
-The iOS app works fully offline. The backend exists so you can sync data
-between devices.
-
-```bash
-npm install
-npm start                 # http://localhost:3000/health
-```
-
-Set the following environment variables (see `.env.example`):
-
-| Variable                   | Purpose                                            |
-| -------------------------- | -------------------------------------------------- |
-| `SUPABASE_URL`             | Your Supabase project URL                          |
-| `SUPABASE_SERVICE_ROLE_KEY`| Service role key for server-side writes            |
-| `API_TOKEN`                | Optional shared secret; the iOS app sends Bearer X |
-| `PORT`                     | Defaults to 3000                                   |
-
-Endpoints (auth required if `API_TOKEN` is set):
-
-```
-GET    /health
-GET    /journal      POST /journal      DELETE /journal/:id
-GET    /tasks        POST /tasks        DELETE /tasks/:id
-GET    /habits       POST /habits       DELETE /habits/:id
-GET    /goals        POST /goals        DELETE /goals/:id
-GET    /moods        POST /moods        DELETE /moods/:id
-```
-
-POST accepts either a single record or `{ items: [...] }`. Records are
-upserted by `id`.
-
-### Connecting the app to a backend
-
-In the app: **Insights → Settings & data → Backend sync**, paste the URL
-and (optionally) the API token, then tap **Test connection**.
-
-## Architecture
-
-```
-LifeOSApp
-└── modelContainer(JournalEntry, PlannerTask, TimeBlock, Habit, HabitLog, Goal, MoodEntry)
-    └── RootView (onboarding gate)
-        └── TabView
-            ├── TodayView
-            ├── PlannerView ─→ AddTaskSheet · AddTimeBlockSheet · TaskDetailSheet
-            ├── JournalView ─→ JournalEntryDetailView · NewJournalEntryView · MoodCheckinSheet
-            ├── HabitsView ─→ HabitDetailView · NewHabitSheet
-            └── InsightsView ─→ SettingsView ─→ GoalsView · BackendSyncView
-```
-
-Persistence is SwiftData; theming is centralized in `Theme/Theme.swift`;
-charting uses the system `Charts` framework.
-
-## Project status
-
-Production-shaped scaffold with full feature surface area. Replace the
-default app icon, set your team in Signing & Capabilities, and you're
-ready to ship to TestFlight.
