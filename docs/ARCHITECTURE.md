@@ -183,6 +183,11 @@ XP never goes down. Don't award for skipping meals, ever.
 Tokens: `--bg --surface --surface-2 --ink --ink-2 --ink-3 --line --track`,
 colours `--sage --blush --lavender --peach --sky --butter` each with `-soft` and `-mist`,
 `--r-xl --r-lg --r --r-sm`, `--shadow-sm --shadow --shadow-lg`, `--serif --sans`, `--ease`.
+**Coloured text must use the text-safe shades** `--sage-ink --blush-ink --lavender-ink --peach-ink --sky-ink --butter-ink`
+(≥4.5:1 on their `-soft`/`-mist` tints in both themes); the mid-tones (`--sage`, `--peach`…) are for fills, icons and
+rings only. Text on a filled button uses `--on-accent` (sage fills) or `--on-tint` (blush/lavender fills) — never `#fff`.
+`--ink-3` is for decoration/secondary metadata only; informational text uses `--ink-2`. Tap targets ≥ 36px.
+`.empty` is reserved (empty states) — don't reuse it for chart cells.
 
 Classes: `.screen` (page wrapper, flex column gap 18), `.display` (+ `em` italic sage, `.sm`, `.xs`),
 `.eyebrow`, `.title`, `.kicker`, `.card` (+ `.tone-sage|blush|lavender|peach|sky|butter|ink`,
