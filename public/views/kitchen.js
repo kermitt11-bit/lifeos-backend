@@ -298,7 +298,7 @@ function BasicsIndex() {
         <span class="kitchen-basic-n">${String(i + 1).padStart(2, "0")}</span>
         <span class="kitchen-basic-emoji">${b.emoji}</span>
         <strong>${b.name}</strong><small>${b.tagline}</small>
-        <span class="kitchen-basic-meta"><span>⏱ ${b.time} min</span><span>🍽️ 4</span></span>
+        <span class="kitchen-basic-meta"><span>⏱ ${b.time} min</span><span>serves 4</span></span>
       </button>`)}
     </div>
     <div class="kitchen-two">
@@ -356,7 +356,7 @@ function SeasoningsPage({ query }) {
   const groups = K.SEASONING_GROUPS.filter((g) => !f || g.protein === f);
   const shelf = K.spiceUsage(), max = shelf[0].count;
   return html`<${Page} chapter="seasonings" kicker="Chapter 02 · Cheat sheets" title="Seasoning" italic="Cheat Sheets"
-    sub="Each blend seasons about 600 g — enough for 4. Mix, rub, cook.">
+    sub="Each blend seasons about 600\u00a0g — enough for 4. Mix, rub, cook.">
     <div class="kitchen-how">
       <div><span>🥄</span><b>Mix</b><small>spices in a little bowl</small></div><i>→</i>
       <div><span>🫒</span><b>Rub</b><small>with the oil & liquids</small></div><i>→</i>

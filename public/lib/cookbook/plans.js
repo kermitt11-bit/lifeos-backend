@@ -55,7 +55,9 @@ export function scaleAmount(amount, factor = 1) {
   const unit = p.unit;
   const a = fmtNum(p.n * factor, unit);
   const b2 = p.n2 != null ? "–" + fmtNum(p.n2 * factor, unit) : "";
-  return `${a}${b2}${p.sp}${p.rest}`;
+  const rest = p.rest.replace(/\(([^)]*)\)/g, (m, inner) => "(" + inner.replace(/(\d+(?:\.\d+)?)(\s?)(g|kg|ml|medium|large|small)\b/g,
+    (mm, num, sp, u) => fmtNum(Number(num) * factor, u === "g" || u === "ml" ? u : "") + sp + u) + ")");
+  return `${a}${b2}${p.sp}${rest}`;
 }
 
 /** Add two amount strings when the units agree ("1 tsp" + "½ tsp" → "1½ tsp"); otherwise "a + b". */
@@ -125,7 +127,8 @@ export function mergeGroceries(existing, items) {
     const key = itemKey(it.name);
     if (!key || NOT_SHOPPING.test(key)) continue;
     const prev = out.get(key) || open.get(key);
-    const name = it.name.charAt(0).toUpperCase() + it.name.slice(1);
+    const clean = String(it.name).replace(/\s*\(.*?\)/g, "").split(",")[0].trim() || String(it.name);
+    const name = clean.charAt(0).toUpperCase() + clean.slice(1);
     out.set(key, prev
       ? { ...prev, qty: addAmounts(prev.qty, it.qty), source: prev.source || it.source }
       : { name, qty: it.qty || "", aisle: aisleFor(it.name), done: false, source: it.source || "kitchen" });

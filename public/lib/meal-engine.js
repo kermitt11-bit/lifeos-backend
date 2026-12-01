@@ -170,7 +170,12 @@ export function planDay(pantryNames = [], opts = {}) {
 export function rescueFor(slotId, pantryNames = []) {
   const id = RESCUE_BY_SLOT[slotId] || RESCUE_BY_SLOT.lunch;
   const r = recipeById(id);
-  return r ? evaluate(r, makeMatcher(pantryNames)) : null;
+  const ev = r ? evaluate(r, makeMatcher(pantryNames)) : null;
+  if (ev && ev.ready) return ev;
+  // the named rescue isn't in the kitchen → the quickest thing that is
+  const alt = suggestForSlot(slotId, pantryNames, { energy: "low" })
+    .find((x) => x.ready && (x.recipe.tags.includes("rescue") || x.recipe.minutes <= 5));
+  return alt || ev;
 }
 
 /** Which slot is it now-ish (for craving flows etc.)? */
@@ -222,7 +227,19 @@ export function guessItem(name) {
     const last = c.split(" ").slice(-1)[0];
     for (const [k, cat] of CATEGORY_INDEX) if (k.split(" ").slice(-1)[0] === last) { category = cat; break; }
   }
-  category = category || "carb";
+  if (!category) {
+    const KW = [
+      ["protein", /\b(fish|mackerel|sardine|haddock|cod|trout|sea bass|beef|steak|pork|lamb|turkey|chicken|sausage|meatball|quorn|tempeh|seitan|bean|pea|lentil)\b/],
+      ["dairy", /\b(cheese|yoghurt|skyr|kefir|milk|cream|paneer|ricotta|quark)\b/],
+      ["fruit", /\b(berry|melon|mango|pineapple|pear|plum|peach|cherry|orange|lime|fig|apricot|raisin)\b/],
+      ["veg", /\b(pak choi|kale|cabbage|lettuce|onion|leek|celery|squash|pumpkin|beetroot|radish|okra|chard|veg|salad|greens)\b/],
+      ["sauce", /\b(sauce|paste|ketchup|mustard|vinegar|spice|seasoning|herb|stock|gravy|syrup|jam)\b/],
+      ["snack", /\b(chocolate|crisp|biscuit|cookie|sweet|cake|ice cream|lolly)\b/],
+      ["drink", /\b(tea|coffee|juice|water|squash|kombucha)\b/],
+    ];
+    const hit = KW.find(([, re]) => re.test(c));
+    category = hit ? hit[0] : "carb";
+  }
   const location = /\bfrozen\b/.test(c) ? "freezer" : DEFAULT_LOCATION[category] || "cupboard";
   return { category, location, emoji: null };
 }

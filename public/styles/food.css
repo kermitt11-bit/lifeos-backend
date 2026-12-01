@@ -188,15 +188,16 @@
 .food-plate-legend strong { color: var(--ink); font-weight: 600; margin-right: 4px; }
 .food-plate-legend .sw { width: 12px; height: 12px; border-radius: 999px; flex-shrink: 0; }
 .sw.veg { background: var(--sage); } .sw.pro { background: var(--blush); } .sw.carb { background: var(--butter); } .sw.fat { background: var(--peach); }
-.food-hands { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.food-hand { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: var(--r); }
+.food-hands { display: flex; flex-direction: column; gap: 6px; }
+.food-hand { display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border-radius: var(--r); }
 .food-hand-shape { width: 42px; height: 42px; display: grid; place-items: center; flex-shrink: 0; }
 .food-hand-shape > span { display: grid; place-items: center; font-size: 18px; }
 .food-hand-shape.protein > span { width: 34px; height: 40px; border-radius: 12px 12px 14px 14px; background: var(--blush-soft); }
 .food-hand-shape.carbs > span { width: 38px; height: 38px; border-radius: 999px; background: var(--butter-soft); }
 .food-hand-shape.veg > span { width: 42px; height: 30px; border-radius: 6px 6px 22px 22px; background: var(--sage-soft); }
 .food-hand-shape.fats > span { width: 22px; height: 38px; border-radius: 12px; background: var(--peach-soft); font-size: 14px; }
-.food-hand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.food-hand-text { flex: 1; display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: baseline; min-width: 0; line-height: 1.3; }
+.food-hand-text .xs { grid-column: 1 / -1; }
 .food-hand-text strong { font-size: 14px; }
 .food-hand-size { font-size: 13px; font-weight: 600; color: var(--ink-2); }
 

@@ -1,0 +1,147 @@
+// Family Kitchen: tuna meal ideas (plus salmon, occasionally). Every recipe serves 4.
+// Seasoning is always dried powders and herbs (see KITCHEN_RULES in lib/profile.js).
+// Tuna = tinned tuna in spring water, drained (3 × 145g tins feeds 4).
+// Creamy tuna fillings use Greek yoghurt, never mayonnaise-style dressings.
+
+export const TUNA_MEALS = [
+  {
+    id: "tuna-sweet-potato", name: "Tuna Sweet Potato", protein: "tuna", emoji: "🍠",
+    carb: "Sweet potatoes", veg: ["Mixed salad", "Cucumber"], seasoningId: "tuna-lemon-pepper", time: 55, serves: 4,
+    ingredients: [
+      { item: "Sweet potatoes", amount: "4 medium (about 250g each)" }, { item: "Tuna in spring water, drained", amount: "3 × 145g tins" },
+      { item: "Greek yoghurt", amount: "6 tbsp" }, { item: "Lemon juice", amount: "1½ tbsp" },
+      { item: "Black pepper", amount: "1 tsp" }, { item: "Dried parsley", amount: "1 tsp" },
+      { item: "Garlic powder", amount: "¼ tsp" }, { item: "Sweetcorn (frozen or tinned)", amount: "150g" },
+      { item: "Grated cheese", amount: "60g" }, { item: "Mixed salad leaves", amount: "1 bag (120g)" },
+      { item: "Cucumber, sliced", amount: "½" }, { item: "Olive oil", amount: "1 tsp" },
+    ],
+    steps: [
+      "Heat the oven to 200°C (180°C fan). Prick the sweet potatoes, rub with the oil and bake for 45–55 min until soft right through. (Quicker: microwave for 8–10 min, then air fry at 200°C for 8–10 min.)",
+      "Mix the tuna, yoghurt, lemon juice, black pepper, parsley, garlic powder, sweetcorn (defrosted or drained) and a pinch of salt.",
+      "Split the potatoes, fluff the insides with a fork and spoon in the tuna filling.",
+      "Top with the cheese and return to the oven for 3–4 min to melt. Serve with the salad and cucumber.",
+    ],
+    tips: ["Yoghurt makes a lighter, tangier ‘tuna mayo’ and nobody misses the real thing.", "A cupboard-staple dinner for the end of the week."],
+    tags: ["budget", "kid-friendly", "air fryer"],
+  },
+  {
+    id: "tuna-pasta-salad", name: "Tuna Pasta Salad", protein: "tuna", emoji: "🥗",
+    carb: "Pasta", veg: ["Cucumber", "Tomatoes", "Peppers"], seasoningId: "tuna-mediterranean", time: 20, serves: 4,
+    ingredients: [
+      { item: "Pasta (fusilli or shells)", amount: "350g" }, { item: "Tuna in spring water, drained", amount: "3 × 145g tins" },
+      { item: "Sweetcorn (frozen or tinned)", amount: "150g" }, { item: "Cucumber, diced", amount: "½" },
+      { item: "Cherry tomatoes, halved", amount: "250g" }, { item: "Pepper, diced", amount: "1" },
+      { item: "Greek yoghurt", amount: "6 tbsp" }, { item: "Olive oil", amount: "2 tbsp" },
+      { item: "Lemon juice", amount: "2 tbsp" }, { item: "Dried oregano", amount: "1 tsp" },
+      { item: "Dried parsley", amount: "1 tbsp" }, { item: "Garlic powder", amount: "¼ tsp" },
+    ],
+    steps: [
+      "Cook the pasta in a large pan of boiling salted water for 10–12 min, adding frozen sweetcorn for the last 2 min. Drain, rinse under cold water and drain well.",
+      "Mix the yoghurt, oil, lemon juice, oregano, parsley, garlic powder, ½ tsp salt and plenty of black pepper.",
+      "Toss the pasta with the tuna, cucumber, tomatoes, pepper and dressing.",
+    ],
+    tips: ["Keeps for 2 days in the fridge, so make a big batch for lunches.", "Rinsing the pasta under cold water stops it clumping as it cools."],
+    tags: ["30 min", "lunchbox", "budget", "kid-friendly"],
+  },
+  {
+    id: "spicy-tuna-wraps", name: "Spicy Tuna Wrap", protein: "tuna", emoji: "🌯",
+    carb: "Wraps", veg: ["Lettuce", "Cucumber", "Carrots"], seasoningId: "tuna-spicy", time: 10, serves: 4,
+    ingredients: [
+      { item: "Tuna in spring water, drained", amount: "3 × 145g tins" }, { item: "Greek yoghurt", amount: "5 tbsp" },
+      { item: "Sweet chilli sauce", amount: "2 tbsp" }, { item: "Smoked paprika", amount: "½ tsp" },
+      { item: "Chilli flakes", amount: "¼ tsp" }, { item: "Lemon juice", amount: "1 tsp" },
+      { item: "Sweetcorn (frozen or tinned)", amount: "100g" }, { item: "Large tortilla wraps", amount: "8" },
+      { item: "Lettuce, shredded", amount: "1 little gem" }, { item: "Cucumber, in batons", amount: "½" },
+      { item: "Carrots, grated", amount: "2" }, { item: "Grated cheese", amount: "60g" },
+    ],
+    steps: [
+      "Mix the tuna, yoghurt, sweet chilli sauce, smoked paprika, chilli flakes, lemon juice, sweetcorn and a pinch of salt.",
+      "Lay out the wraps and add lettuce, the tuna mix, cucumber, carrot and cheese down the middle.",
+      "Fold up the bottom, tuck in the sides and roll up tightly. Cut in half on the diagonal.",
+    ],
+    tips: ["Tuna melt version: toast the rolled wraps in a dry pan for 2 min a side until the cheese melts.", "Leave the chilli flakes out of the kids’ portion before mixing."],
+    tags: ["30 min", "no-cook", "lunchbox", "wrap", "budget"],
+  },
+  {
+    id: "spicy-tuna-rice-bowl", name: "Tuna Rice Bowl", protein: "tuna", emoji: "🍙",
+    carb: "Rice", veg: ["Cucumber", "Carrots", "Mixed salad"], seasoningId: "tuna-spicy", time: 25, serves: 4,
+    ingredients: [
+      { item: "Basmati or sushi rice", amount: "300g" }, { item: "Tuna in spring water, drained", amount: "3 × 145g tins" },
+      { item: "Greek yoghurt", amount: "4 tbsp" }, { item: "Sweet chilli sauce", amount: "3 tbsp" },
+      { item: "Soy sauce", amount: "2 tbsp" }, { item: "Chilli flakes", amount: "¼ tsp" },
+      { item: "Smoked paprika", amount: "¼ tsp" }, { item: "Lemon juice", amount: "1 tbsp" },
+      { item: "Honey", amount: "1 tsp" }, { item: "Cucumber, in thin slices", amount: "1" },
+      { item: "Carrots, grated", amount: "2" }, { item: "Sweetcorn (frozen or tinned)", amount: "150g" },
+      { item: "Mixed salad leaves", amount: "1 bag (120g)" },
+    ],
+    steps: [
+      "Rinse the rice and cook in a large pan of boiling salted water for 10–12 min. Drain and, while warm, stir in the lemon juice, honey and a pinch of salt.",
+      "Mix the tuna with the yoghurt, 2 tbsp sweet chilli sauce, 1 tbsp soy, the chilli flakes and smoked paprika.",
+      "Warm the sweetcorn (1–2 min in the microwave).",
+      "Build bowls: rice, salad leaves, spicy tuna, cucumber, carrot and sweetcorn. Drizzle with the remaining sweet chilli and soy.",
+    ],
+    tips: ["Sushi-bowl flavours for a fraction of the price.", "Lunchbox it with the rice cooled quickly and eaten within 24 hours."],
+    tags: ["30 min", "budget", "lunchbox"],
+  },
+  {
+    id: "tuna-couscous-salad", name: "Tuna Couscous Salad", protein: "tuna", emoji: "🥙",
+    carb: "Couscous", veg: ["Tomatoes", "Cucumber", "Peppers"], seasoningId: "tuna-mediterranean", time: 15, serves: 4,
+    ingredients: [
+      { item: "Couscous", amount: "250g" }, { item: "Vegetable or chicken stock cube", amount: "1, made up with 300ml boiling water" },
+      { item: "Tuna in spring water, drained", amount: "3 × 145g tins" }, { item: "Tomatoes, diced", amount: "3" },
+      { item: "Cucumber, diced", amount: "½" }, { item: "Pepper, diced", amount: "1" },
+      { item: "Chickpeas or sweetcorn (optional)", amount: "400g tin, drained" }, { item: "Olive oil", amount: "3 tbsp" },
+      { item: "Lemon juice", amount: "3 tbsp" }, { item: "Dried oregano", amount: "1 tsp" },
+      { item: "Dried parsley", amount: "1 tbsp" }, { item: "Dried mint", amount: "½ tsp" },
+      { item: "Paprika", amount: "½ tsp" }, { item: "Garlic powder", amount: "¼ tsp" },
+    ],
+    steps: [
+      "Pour the hot stock over the couscous, cover and leave for 5 min, then fluff with a fork and spread out to cool a little.",
+      "Shake the oil, lemon juice, oregano, parsley, mint, paprika, garlic powder, ½ tsp salt and black pepper in a jar.",
+      "Toss the couscous with the tomato, cucumber, pepper, chickpeas and dressing, then fold through the tuna in big flakes.",
+    ],
+    tips: ["Ready in 15 minutes with only the kettle.", "Keeps for 2 days in the fridge for packed lunches."],
+    tags: ["30 min", "lunchbox", "budget"],
+  },
+  {
+    id: "tuna-sweetcorn-pasta-bake", name: "Tuna & Sweetcorn Pasta Bake", protein: "tuna", emoji: "🧀",
+    carb: "Pasta", veg: ["Tomatoes", "Peppers", "Broccoli"], seasoningId: "tuna-mediterranean", time: 40, serves: 4,
+    ingredients: [
+      { item: "Pasta (penne or fusilli)", amount: "350g" }, { item: "Tuna in spring water, drained", amount: "3 × 145g tins" },
+      { item: "Sweetcorn (frozen or tinned)", amount: "150g" }, { item: "Broccoli, small florets", amount: "200g" },
+      { item: "Pepper, diced", amount: "1" }, { item: "Chopped tomatoes", amount: "2 × 400g tins" },
+      { item: "Tomato puree", amount: "1 tbsp" }, { item: "Dried oregano", amount: "1½ tsp" },
+      { item: "Garlic powder", amount: "1 tsp" }, { item: "Onion powder", amount: "1 tsp" },
+      { item: "Paprika", amount: "½ tsp" }, { item: "Honey", amount: "1 tsp" },
+      { item: "Olive oil", amount: "1 tbsp" }, { item: "Grated cheese", amount: "150g" },
+    ],
+    steps: [
+      "Heat the oven to 200°C (180°C fan). Cook the pasta in boiling salted water for 8 min (slightly underdone), adding the broccoli for the last 3 min. Drain.",
+      "Meanwhile fry the pepper in the oil for 3 min, stir in the tomato puree and spices for 30 sec, then add the chopped tomatoes, honey and ½ tsp salt. Simmer for 8 min.",
+      "Fold the pasta, broccoli, tuna and sweetcorn into the sauce and tip into a baking dish.",
+      "Scatter with the cheese and bake for 20 min until golden and bubbling.",
+    ],
+    tips: ["A proper cupboard classic. Keep tins of tuna and tomatoes in for nights like this.", "Freezes well in portions for up to 1 month."],
+    tags: ["batch", "budget", "kid-friendly"],
+  },
+  {
+    id: "tuna-melt-quesadillas", name: "Tuna Melt Quesadillas", protein: "tuna", emoji: "🫓",
+    carb: "Wraps", veg: ["Tomatoes", "Peppers", "Mixed salad"], seasoningId: "tuna-lemon-pepper", time: 20, serves: 4,
+    ingredients: [
+      { item: "Tuna in spring water, drained", amount: "3 × 145g tins" }, { item: "Greek yoghurt", amount: "4 tbsp" },
+      { item: "Lemon juice", amount: "1 tbsp" }, { item: "Black pepper", amount: "½ tsp" },
+      { item: "Dried parsley", amount: "1 tsp" }, { item: "Sweetcorn (frozen or tinned)", amount: "100g" },
+      { item: "Pepper, finely diced", amount: "1" }, { item: "Large tortilla wraps", amount: "8" },
+      { item: "Grated Cheddar", amount: "200g" }, { item: "Tomatoes, sliced", amount: "2" },
+      { item: "Mixed salad leaves", amount: "1 bag (120g)" },
+    ],
+    steps: [
+      "Mix the tuna with the yoghurt, lemon juice, black pepper, parsley, sweetcorn and pepper.",
+      "Lay 4 wraps flat. Sprinkle with half the cheese, spread over the tuna, add the tomato slices and the rest of the cheese, then top with the other wraps.",
+      "Cook one at a time in a dry frying pan over a medium heat for 2–3 min a side until golden and melted (slide onto a plate, then flip back into the pan).",
+      "Cut into wedges and serve with salad.",
+    ],
+    tips: ["The classic tuna melt, made in a wrap.", "Fold-over half-moons are easier to flip and to hold."],
+    tags: ["30 min", "kid-friendly", "wrap", "budget"],
+  },
+];
