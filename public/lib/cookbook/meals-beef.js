@@ -346,7 +346,7 @@ export const BEEF_MEALS = [
     id: "turkish-stuffed-peppers", name: "Turkish Stuffed Peppers (Biber Dolması)", protein: "beef", emoji: "🫑",
     carb: "Bulgur", veg: ["Peppers", "Tomatoes"], seasoningId: "lamb-turkish", time: 75, serves: 4,
     ingredients: [
-      { item: "Large peppers (mixed colours)", amount: "6–8" }, { item: "Beef mince", amount: "300g" },
+      { item: "Peppers, large (mixed colours)", amount: "6–8" }, { item: "Beef mince", amount: "300g" },
       { item: "Coarse bulgur wheat (uncooked)", amount: "150g" }, { item: "Tomatoes, finely chopped", amount: "2" },
       { item: "Tomato puree", amount: "3 tbsp" }, { item: "Dried mint", amount: "2 tsp" },
       { item: "Pul biber", amount: "1½ tsp" }, { item: "Paprika", amount: "1 tsp" },

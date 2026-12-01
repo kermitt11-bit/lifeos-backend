@@ -38,9 +38,10 @@ export function rhythmStates(now = nowMinutes()) {
   return { states, logs, focus };
 }
 
-export const nextSlotAfter = (slotId) => {
+/** The next slot after this one that's still ahead of the clock (or null late at night). */
+export const nextSlotAfter = (slotId, now = nowMinutes()) => {
   const i = MEAL_SLOTS.findIndex((s) => s.id === slotId);
-  return MEAL_SLOTS[i + 1] || null;
+  return MEAL_SLOTS.slice(i + 1).find((s) => hhmmToMinutes(s.time) + 30 >= now) || null;
 };
 
 /** Portion, tags, numbers and expandable steps for one recipe. */

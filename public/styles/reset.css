@@ -266,7 +266,7 @@
 .reset-breath { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 4px 0 2px; }
 .reset-breath-stage { position: relative; width: 272px; height: 272px; display: grid; place-items: center; }
 .reset-breath.compact { gap: 10px; }
-.reset-breath.compact .reset-breath-stage { width: 168px; height: 168px; }
+.reset-breath.compact .reset-breath-stage { width: 150px; height: 150px; margin: -6px 0; }
 .reset-breath-halo, .reset-breath-circle {
   position: absolute; border-radius: 999px; will-change: transform;
   transition-property: transform; transition-timing-function: cubic-bezier(.45, 0, .55, 1);

@@ -61,6 +61,8 @@ let aiStatus = null; // null = unknown, true/false after probe
 export async function aiAvailable() {
   if (aiStatus !== null) return aiStatus;
   if (!state.prefs.value.aiEnabled) return (aiStatus = false);
+  // A plain static server (local dev, file preview) has no /api — don't probe and log a 404.
+  if (/^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname) && !state.prefs.value.aiProbeLocal) return (aiStatus = false);
   try {
     const r = await fetch(state.prefs.value.aiEndpoint || "/api/aura", { method: "GET" });
     const j = await r.json();

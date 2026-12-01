@@ -120,12 +120,13 @@ function App() {
 
   useEffect(() => {
     const off = subscribeAll(() => force((n) => n + 1));
-    const offR = route.subscribe(() => force((n) => n + 1));
+    // Shortcut deep links can arrive while the app is already open (hash change only).
+    const maybeImport = (r) => {
+      if (r.path[0] === "import" && state.ready.value && state.prefs.value.hasOnboarded) handleImport(r.query);
+    };
+    const offR = route.subscribe((r) => { force((n) => n + 1); maybeImport(r); });
     const offT = toasts.subscribe(() => force((n) => n + 1));
-    load().then(() => {
-      const r = route.value;
-      if (r.path[0] === "import" && state.prefs.value.hasOnboarded) handleImport(r.query);
-    });
+    load().then(() => maybeImport(route.value));
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
     if (shouldShowIOSHint()) setTimeout(() => setHint(true), 2500);
     return () => { off(); offR(); offT(); };

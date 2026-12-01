@@ -113,7 +113,7 @@ export function BloomArt({ stage = 0, grow = 0.5, size = 220, still = false, cro
   const sparks = [[42, 70, 0.9, 0], [158, 58, 1.1, 1.1], [150, 120, 0.7, 2.2], [52, 132, 0.8, 0.6], [100, 34, 0.7, 1.7], [176, 92, 0.6, 2.8]]
     .slice(0, 2 + stage);
   return html`<svg class=${`bloom-art stage-${art} ${still ? "still" : ""} ${cls}`} width=${size} height=${size}
-      viewBox=${crop ? (stage >= 4 ? "10 14 180 210" : "26 44 148 180") : "0 0 200 220"} role="img" aria-label=${`Your bloom: ${STAGES[stage].name}`}>
+      viewBox=${crop ? (stage >= 4 ? "6 18 188 214" : "22 52 156 186") : "0 0 200 220"} role="img" aria-label=${`Your bloom: ${STAGES[stage].name}`}>
     <defs><radialGradient id=${uid + "-glow"}>
       <stop offset="0" class="ba-glow-a" /><stop offset=".62" class="ba-glow-b" /><stop offset="1" class="ba-glow-c" />
     </radialGradient></defs>

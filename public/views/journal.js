@@ -73,7 +73,7 @@ export function JournalView() {
 
     ${entries.length > 0 && html`<div class="grid-3">
       <${Stat} label="Pages" value=${entries.length} />
-      <${Stat} label="Soft streak" value=${streak} sub=${streak === 1 ? "day" : "days"} />
+      <${Stat} label="Streak" value=${streak} sub=${streak === 1 ? "day · soft" : "days · soft"} />
       <${Stat} label="Words" value=${fmtWords(words)} />
     </div>`}
 

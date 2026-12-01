@@ -39,7 +39,10 @@ export function ResetView({ path = [], query = {} }) {
 const openPathway = (id) => (id === "room" ? go("reset/room", { recover: "1" }) : go(`reset/${id}`));
 const glassMl = () => state.prefs.value.targets?.glassMl || 250;
 async function addGlass() {
-  await bumpDay("waterMl", glassMl());
+  const g = glassMl();
+  const n = Math.floor(((Number(getDay().waterMl) || 0) + g) / g); // same XP key as Home/Food/Health
+  await bumpDay("waterMl", g);
+  await award("water", { dedupeKey: `water:${dateKey()}:${n}`, silent: true });
   success();
 }
 /** Eaten something in the last ~2.5 hours? (So we don't nag about food.) */

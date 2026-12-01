@@ -112,3 +112,164 @@
 .food-actions.two { display: grid; grid-template-columns: 1fr 1fr; margin-top: -4px; }
 .food-actions.two .btn { padding: 0 10px; font-size: 13.5px; gap: 6px; }
 .food-skip { align-self: center; margin-top: -4px; }
+
+/* ───────── sheets ───────── */
+.food-sheet-hero { display: flex; align-items: center; gap: 12px; }
+.food-sheet-emoji { width: 54px; height: 54px; border-radius: 18px; display: grid; place-items: center; font-size: 28px; background: var(--surface); box-shadow: var(--shadow-sm); flex-shrink: 0; }
+.food-sheet-title { font-family: var(--serif); font-size: 19px; line-height: 1.25; }
+.food-scale-block { display: flex; flex-direction: column; gap: 8px; }
+.food-scale-val { font-size: 13px; font-weight: 600; color: var(--sage); }
+.food-sweet { padding: 10px 12px; border-radius: var(--r-sm); background: var(--sage-mist); }
+.food-swap-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; text-align: left; }
+.list-group .food-swap-row + .food-swap-row { border-top: 1px solid var(--line); }
+.food-swap-emoji { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; font-size: 21px; background: var(--surface-2); flex-shrink: 0; }
+.food-missing { font-size: 12px; color: var(--rose); font-weight: 600; }
+.food-safe { font-size: 12px; }
+.food-nudge { display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: var(--r-lg); background: var(--peach-mist); }
+.food-nudge p { font-family: var(--serif); font-size: 18px; line-height: 1.3; }
+.food-nudge-emoji { font-size: 28px; }
+.food-mini-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.food-mini-name { font-family: var(--serif); font-size: 18px; line-height: 1.2; }
+
+/* ───────── snack box ───────── */
+.food-snackbox { background: linear-gradient(160deg, var(--blush-mist), var(--peach-mist)); border-color: transparent; }
+.food-snack-title { font-family: var(--serif); font-size: 24px; font-weight: 500; line-height: 1.15; letter-spacing: -0.01em; }
+.food-snack-title em { font-style: italic; font-weight: 400; color: var(--rose); }
+.food-portions .food-snack-title em { color: var(--sage); }
+.food-treats { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 14px -18px 4px; padding: 2px 18px 6px; scrollbar-width: none; }
+.food-treats::-webkit-scrollbar { display: none; }
+.food-treat { flex: 0 0 136px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 4px; padding: 12px; text-align: left; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-sm); transition: transform .15s var(--ease); }
+.food-treat:active { transform: scale(.97); }
+.food-treat.on { border: 2px solid var(--blush); }
+.food-treat-emoji { font-size: 28px; line-height: 1.1; }
+.food-treat-name { font-size: 14px; font-weight: 600; line-height: 1.25; }
+.food-treat-portion { font-size: 12px; color: var(--ink-2); line-height: 1.35; }
+.food-treat-have { margin-top: auto; align-self: flex-start; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--sage-soft); color: var(--sage); }
+.food-treat-today { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 12px; border-radius: var(--r); background: var(--surface); }
+.food-treat-today-emoji { font-size: 24px; }
+.food-rules { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.food-rules li { font-size: 13px; color: var(--ink-2); }
+.food-rules li::before { content: "✓"; color: var(--sage); font-weight: 700; margin-right: 8px; }
+.food-treat-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 6px 0; }
+.food-treat-big { font-size: 64px; line-height: 1.1; }
+.food-treat-hero-name { font-family: var(--serif); font-size: 26px; }
+.food-treat-hero-portion { font-size: 16px; font-weight: 600; color: var(--rose); }
+.food-tip { padding: 12px 14px; border-radius: var(--r-sm); background: var(--surface-2); font-size: 14px; }
+
+/* ───────── water + links ───────── */
+.food-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.food-water { display: flex; flex-direction: column; gap: 10px; padding: 16px; }
+.food-drops { display: flex; flex-wrap: wrap; gap: 2px; }
+.food-drop { color: var(--sky); opacity: .28; display: inline-flex; }
+.food-drop.on { opacity: 1; }
+.food-drop.on .ico path { fill: var(--sky-soft); }
+.food-water-add { background: var(--sky); color: var(--on-accent); }
+.food-link { display: flex; flex-direction: column; gap: 6px; padding: 16px; }
+.food-link-title { font-family: var(--serif); font-size: 19px; line-height: 1.2; }
+.food-kitchen { display: flex; align-items: center; gap: 12px; }
+.food-kitchen-emoji { width: 48px; height: 48px; border-radius: 999px; display: grid; place-items: center; font-size: 24px; background: var(--surface); flex-shrink: 0; }
+.food-ai-sub { margin: 4px 0 12px; }
+.food-empty-line { padding: 4px 4px 0; }
+
+/* ───────── portion guide ───────── */
+.food-portions { display: flex; flex-direction: column; gap: 14px; }
+.food-portions .card-head { margin-bottom: -6px; }
+.food-plate-wrap { display: flex; align-items: center; gap: 18px; }
+.food-plate { position: relative; width: 124px; height: 124px; flex-shrink: 0; border-radius: 999px;
+  background: conic-gradient(var(--sage-soft) 0 50%, var(--blush-soft) 50% 75%, var(--butter-soft) 75% 100%);
+  border: 7px solid var(--surface); box-shadow: 0 0 0 1px var(--line-2), var(--shadow); }
+.food-plate span { position: absolute; transform: translate(-50%, -50%); font-size: 22px; }
+.food-plate-veg { left: 72%; top: 50%; }
+.food-plate-pro { left: 30%; top: 70%; }
+.food-plate-carb { left: 30%; top: 30%; }
+.food-plate .food-plate-fat { left: 88%; top: 8%; font-size: 14px; width: 28px; height: 28px; border-radius: 999px; display: grid; place-items: center; background: var(--peach-soft); box-shadow: var(--shadow-sm); }
+.food-plate-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; font-size: 13px; color: var(--ink-2); }
+.food-plate-legend li { display: flex; align-items: center; gap: 8px; }
+.food-plate-legend strong { color: var(--ink); font-weight: 600; margin-right: 4px; }
+.food-plate-legend .sw { width: 12px; height: 12px; border-radius: 999px; flex-shrink: 0; }
+.sw.veg { background: var(--sage); } .sw.pro { background: var(--blush); } .sw.carb { background: var(--butter); } .sw.fat { background: var(--peach); }
+.food-hands { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.food-hand { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: var(--r); }
+.food-hand-shape { width: 42px; height: 42px; display: grid; place-items: center; flex-shrink: 0; }
+.food-hand-shape > span { display: grid; place-items: center; font-size: 18px; }
+.food-hand-shape.protein > span { width: 34px; height: 40px; border-radius: 12px 12px 14px 14px; background: var(--blush-soft); }
+.food-hand-shape.carbs > span { width: 38px; height: 38px; border-radius: 999px; background: var(--butter-soft); }
+.food-hand-shape.veg > span { width: 42px; height: 30px; border-radius: 6px 6px 22px 22px; background: var(--sage-soft); }
+.food-hand-shape.fats > span { width: 22px; height: 38px; border-radius: 12px; background: var(--peach-soft); font-size: 14px; }
+.food-hand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.food-hand-text strong { font-size: 14px; }
+.food-hand-size { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+
+/* ───────── hunger scale ───────── */
+.food-hunger-bar { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+.food-hunger-seg { height: 30px; border-radius: 8px; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--peach-soft); color: var(--ink-2); }
+.food-hunger-seg.sweet { background: var(--sage-soft); color: var(--sage); }
+.food-hunger-seg.n8, .food-hunger-seg.n9, .food-hunger-seg.n10 { background: var(--lavender-soft); }
+.food-hunger-sweet { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-2); margin: 6px 0 10px; }
+.food-hunger-arrow { color: var(--sage); font-weight: 700; }
+.food-hunger-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; font-size: 13px; }
+.food-hunger-list li { display: flex; align-items: baseline; gap: 10px; }
+.food-hunger-n { width: 22px; height: 22px; border-radius: 999px; display: inline-grid; place-items: center; flex-shrink: 0; font-size: 11.5px; font-weight: 700; background: var(--surface-2); }
+.food-hunger-list li.sweet .food-hunger-n { background: var(--sage-soft); color: var(--sage); }
+
+/* ───────── pantry ───────── */
+.food-pantry-empty .empty { padding: 18px 8px 8px; }
+.food-make { display: flex; flex-direction: column; gap: 14px; }
+.food-make-row { display: flex; align-items: center; gap: 14px; }
+.food-make-num { font-family: var(--serif); font-size: 54px; line-height: 1; color: var(--sage); }
+.food-make-label { display: block; font-family: var(--serif); font-size: 19px; line-height: 1.2; }
+.food-make-list { display: flex; flex-direction: column; gap: 14px; }
+.food-make-slot { display: flex; flex-direction: column; gap: 8px; }
+.food-staples { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.food-staple { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 84px; padding: 11px 4px 8px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); transition: background .2s var(--ease), transform .15s var(--ease); }
+.food-staple:active { transform: scale(.95); }
+.food-staple.on { background: var(--sage-mist); border-color: color-mix(in srgb, var(--sage) 40%, transparent); }
+.food-staple-emoji { font-size: 25px; line-height: 1.1; }
+.food-staple-name { font-size: 11.5px; font-weight: 600; line-height: 1.2; text-align: center; color: var(--ink-2); }
+.food-staple.on .food-staple-name { color: var(--ink); }
+.food-staple-tick { position: absolute; top: 5px; right: 5px; width: 17px; height: 17px; border-radius: 999px; display: grid; place-items: center; background: var(--sage); color: var(--on-accent); }
+.food-add { display: flex; flex-direction: column; gap: 8px; }
+.food-add-row { display: flex; gap: 8px; }
+.food-add-row input { flex: 1; min-width: 0; }
+.food-add-guess { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.food-add-guess select { padding: 10px; font-size: 14px; }
+.food-group { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.food-group-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--ink-2); padding: 0 4px; }
+.food-item { padding: 8px 8px 8px 12px; }
+.food-item .row-ico { width: 36px; height: 36px; font-size: 18px; border-radius: 12px; }
+.food-loc { font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; white-space: nowrap; background: var(--surface-2); color: var(--ink-2); }
+.food-loc.loc-fridge { background: var(--sky-mist); color: var(--sky); }
+.food-loc.loc-freezer { background: var(--lavender-mist); color: var(--lavender); }
+.food-loc.loc-cupboard { background: var(--butter-mist); color: color-mix(in srgb, var(--butter) 70%, var(--ink)); }
+
+/* ───────── craving SOS ───────── */
+.food-sos-intro { display: flex; flex-direction: column; gap: 6px; }
+.food-sos-breathe { font-family: var(--serif); font-style: italic; font-size: 24px; color: var(--sage); }
+.food-trees { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.food-tree { display: flex; flex-direction: column; gap: 4px; min-height: 128px; padding: 16px 14px; text-align: left; border-radius: var(--r-lg); box-shadow: var(--shadow-sm); transition: transform .15s var(--ease); }
+.food-tree:active { transform: scale(.97); }
+.food-tree-emoji { font-size: 30px; line-height: 1.1; margin-bottom: 4px; }
+.food-tree-title { font-family: var(--serif); font-size: 17px; font-weight: 500; line-height: 1.2; }
+.food-tree-blurb { font-size: 12.5px; color: var(--ink-2); line-height: 1.35; }
+.food-closer { text-align: center; font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--ink-2); padding: 4px 12px; }
+.food-flow-emoji { font-size: 28px; }
+.food-flow-intro { font-family: var(--serif); font-style: italic; font-size: 17px; color: var(--ink-2); line-height: 1.4; padding: 0 2px; }
+.food-flow-dots { display: flex; gap: 6px; justify-content: center; }
+.food-flow-dots span { width: 8px; height: 8px; border-radius: 999px; background: var(--line-2); transition: width .3s var(--ease); }
+.food-flow-dots span.on { background: var(--sage); opacity: .5; }
+.food-flow-dots span.cur { width: 22px; opacity: 1; }
+.food-step, .food-end { animation: fade-up .35s var(--ease); }
+.food-step-title { font-family: var(--serif); font-size: 26px; font-weight: 500; line-height: 1.15; letter-spacing: -0.01em; margin: 6px 0 8px; }
+.food-step-body { font-size: 16px; color: var(--ink-2); line-height: 1.55; }
+.food-step-timer { margin-top: 14px; padding: 12px 14px; border-radius: var(--r); background: var(--surface); }
+.food-flow-extra { margin-top: 14px; padding: 14px; border-radius: var(--r); background: var(--surface); display: flex; flex-direction: column; gap: 10px; }
+.food-flow-extra .food-mini-head { margin-bottom: 0; }
+.food-flow-link { margin-top: 14px; }
+.food-options { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+.food-option { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 15px 16px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-sm); font-weight: 600; font-size: 15px; transition: transform .15s var(--ease); }
+.food-option:active { transform: scale(.98); }
+.food-option span { color: var(--ink-3); display: inline-flex; }
+.food-ok { color: var(--sage); font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.food-end { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.food-end-emoji { font-size: 46px; }
+.food-end .stack { width: 100%; margin-top: 12px; }
