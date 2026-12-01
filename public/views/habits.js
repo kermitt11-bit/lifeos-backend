@@ -74,13 +74,10 @@ function weekInfo(h, keys, ws = startOfWeek(new Date())) {
   return { days, done, target: targetOf(h) };
 }
 function paceLine(w) {
-  const { done, target, days } = w;
-  if (done > target) return `${done} of ${target} · beyond the plan ✨`;
-  if (done === target) return `${done} of ${target} · week's plan met ✨`;
-  const togo = target - done;
-  const left = days.filter((d) => d.planned && (d.today || d.future) && !d.done).length;
-  if (!days.some((d) => d.today || d.future)) return `${done} of ${target} · every tick counted`;
-  return togo <= left ? `${done} of ${target} · ${togo} to go, ${plural(left, "day")} left` : `${done} of ${target} · every tick still counts`;
+  const { done, target } = w;
+  if (done > target) return `${done} of ${target} planned · bonus ✨`;
+  if (done === target) return `${done} of ${target} planned ✨`;
+  return `${done} of ${target} planned`;
 }
 
 export function HabitsView() {

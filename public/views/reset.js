@@ -74,7 +74,6 @@ function ResetHome() {
     </header>
 
     <${EasiestStep} day=${day} />
-    <${Next30} day=${day} />
 
     <section class="section">
       <div class="section-head"><h2 class="section-title">What happened?</h2><span class="muted small">No judgement here</span></div>
@@ -93,6 +92,7 @@ function ResetHome() {
       </div>
     </section>
 
+    <${Next30} day=${day} />
     <${ModeCard} day=${day} />
 
     ${(wins > 0 || today.length > 0) && html`<div class="card reset-tally">
@@ -273,7 +273,7 @@ function PathwayScreen({ p }) {
     startedAt: new Date().toISOString(), completedAt: null,
   });
   const ensure = async () => todaysRecovery(p.id) || fresh();
-  async function complete(cur) {
+  async function markComplete(cur) {
     const r = await upsert("recoveries", { ...cur, completedAt: new Date().toISOString() });
     success();
     setCelebrate(true);
@@ -282,12 +282,12 @@ function PathwayScreen({ p }) {
   const patch = (fn, { autoComplete = true } = {}) => enqueue(async () => {
     const cur = await ensure();
     const saved = await upsert("recoveries", fn({ ...cur, done: { ...(cur.done || {}) }, prep: { ...(cur.prep || {}) } }));
-    if (autoComplete && !saved.completedAt && p.steps.every((s) => saved.done[s.id])) await complete(saved);
+    if (autoComplete && !saved.completedAt && p.steps.every((s) => saved.done[s.id])) await markComplete(saved);
   });
   const setStep = (id, on) => patch((r) => { if (on) r.done[id] = true; else delete r.done[id]; return r; });
   const saveNote = (note, tickId) => patch((r) => { r.note = note; if (tickId && note.trim()) r.done[tickId] = true; return r; });
   const setPrep = (id, on) => patch((r) => { if (on) r.prep[id] = true; else delete r.prep[id]; return r; }, { autoComplete: false });
-  const finishEarly = () => enqueue(async () => { const cur = await ensure(); if (!cur.completedAt) await complete(cur); });
+  const finishEarly = () => enqueue(async () => { const cur = await ensure(); if (!cur.completedAt) await markComplete(cur); });
   const startFresh = () => enqueue(async () => {
     p.steps.forEach((s) => clearTimer(timerId(p, s)));
     await fresh();
@@ -300,7 +300,7 @@ function PathwayScreen({ p }) {
     <${ResetTop} label=${`${p.emoji} ${p.label}`} />
     <header class="reset-hero">
       <p class="reset-whisper">Okay.</p>
-      <h1 class="display reset-mode-head">We're in <em>Recovery Mode</em> 🤍</h1>
+      <h1 class="display reset-mode-head">We're in<br/><em>Recovery Mode</em> 🤍</h1>
       <p class="reset-lede">${p.intro}</p>
     </header>
 

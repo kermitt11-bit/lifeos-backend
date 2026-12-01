@@ -305,7 +305,7 @@ function WeatherCard({ weather }) {
     <div class="home-wx-top"><p class="card-kicker">${HOME.area}</p><span class="home-wx-ico">${icon(d ? d.icon : "cloud", 28)}</span></div>
     ${wx
       ? html`<p class="home-temp">${wx.temp}°</p><p class="home-wx-sub">${d.word} · feels ${wx.feels}°</p>`
-      : html`<p class="home-temp faint">${failed ? "—" : "·"}°</p><p class="home-wx-sub">${failed ? "Peek outside — fresh air counts." : "Checking the sky…"}</p>`}
+      : html`<p class="home-wx-calm">${failed ? "Fresh air counts" : "Checking the sky…"}</p><p class="home-wx-sub">${failed ? "Weather's having a quiet moment — peek outside instead." : "One moment."}</p>`}
   </div>`;
 }
 
@@ -363,7 +363,7 @@ function ModePicker({ day, mode, suggested, dayType, onMode, onUnlock, onDayType
 
 function Rings({ day, water, onEdit, onWater }) {
   const t = targets();
-  const press = useLongPress(() => onEdit("waterMl"), onWater);
+  const press = useLongPress(() => onEdit("waterMl"), () => { tap(); onWater(); });
   const num = (n) => (Number.isInteger(n) ? n : n.toFixed(1));
   return html`<section class="section">
     <div class="section-head">

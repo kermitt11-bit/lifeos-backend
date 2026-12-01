@@ -32,7 +32,9 @@ export function ReviewsView({ query = {} }) {
   const pats = patterns(s, prev);
   const atNow = key >= keyFor(period);
   const savedAll = S.reviews.value.slice().sort((a, b) => String(b.key).localeCompare(String(a.key)));
-  const firstEver = !savedAll.length && s.sparse;
+  const historyDays = useMemo(() => new Set(S.xp.value.map((e) => e.date)).size, [S.xp.value]);
+  const firstEver = !savedAll.length && historyDays < 8;
+  const early = !firstEver && s.range.isCurrent && s.elapsed <= 2;
 
   function switchPeriod(p) {
     // keep context: the month that holds this week, or the first week of this month (or now)
@@ -61,13 +63,17 @@ export function ReviewsView({ query = {} }) {
       <p class="card-title">Here's what we can see <em>so far.</em></p>
       <p class="card-sub">Reviews get sharper with every check-in. Nothing here is a grade — it's a mirror, held kindly.</p>
     </div>`}
+    ${early && html`<button class="review-early" onClick=${() => move(-1)}>
+      <span>🌤 It's early in the ${s.word} — here's the picture so far.</span>
+      <span class="link small">See last ${s.word}'s full review ${icon("chev", 14)}</span>
+    </button>`}
 
     <${Headline} s=${s} />
     <${StatGrid} s=${s} />
     ${s.mood.total > 0 && html`<${MoodMix} s=${s} />`}
 
     <${ListCard} title="Patterns" ico="brain" tone="lavender" items=${pats.map((p) => ({ emoji: p.emoji, text: p.text }))} />
-    <${ListCard} title="Wins" ico="star" tone="sage" items=${wins(s)} />
+    <${ListCard} title="Wins" ico="star" tone="sage" items=${wins(s)} max=${6} />
     <${FrictionCard} s=${s} />
     <${UpgradeCard} s=${s} />
     <${PlannedActual} s=${s} />
@@ -111,7 +117,7 @@ function Headline({ s }) {
       })}
     </div>
     <${MiniBars} values=${s.xp.byDay.map((d) => d.xp)} labels=${labels} height=${52}
-      color="linear-gradient(180deg, var(--sage), color-mix(in srgb, var(--sage) 45%, var(--lavender)))" />
+      color="linear-gradient(180deg, var(--sage), color-mix(in srgb, var(--sage) 55%, var(--sage-soft)))" />
   </div>`;
 }
 
@@ -137,21 +143,20 @@ function StatGrid({ s }) {
     { e: "🎨", label: "Joy", value: s.joy.sessions || none,
       sub: s.joy.sessions ? (s.joy.minutes ? fmtMinutes(s.joy.minutes) : "sessions") : "5 min counts", tone: "lavender" },
     { e: "✅", label: "Habits", value: s.habits.pct != null ? `${Math.round(s.habits.pct * 100)}%` : none,
-      sub: s.habits.planned ? `${s.habits.done} of ~${s.habits.planned}` : "none planned" },
+      sub: s.habits.planned ? `${s.habits.done} of ${s.habits.planned}` : "none planned" },
     { e: "☑️", label: "Tasks", value: s.tasks.done || none, sub: s.tasks.done ? "done" : "nothing ticked" },
     { e: "🤍", label: "Recoveries", value: s.recoveries.completed || none,
       sub: s.recoveries.completed ? "the real skill" : "ready if needed", tone: "blush", hl: s.recoveries.completed > 0 },
     { e: "📓", label: "Journal", value: s.journal.entries || none, sub: s.journal.entries ? plural(s.journal.entries, "entry", "entries") : "one line counts" },
-    { e: "🕯", label: "Space", value: s.room.resets || none, sub: s.room.resets ? "room resets" : "10 min counts" },
+    { e: "🕯", label: "Space", value: s.room.resets || none, sub: s.room.resets ? (s.room.resets === 1 ? "room reset" : "room resets") : "10 min counts" },
     { e: "🍫", label: "Snack box", value: s.snackbox.uses || none, sub: s.snackbox.uses ? `enjoyed ${timesWord(s.snackbox.uses)}` : "planned treats" },
     { e: "✨", label: "Glow", value: s.glow ? ((s.glow.skin + s.glow.hair + s.glow.confidence + s.glow.energy) / 4).toFixed(1) : none,
       sub: s.glow ? `avg of 5 · ${plural(s.glowDays, "check-in")}` : "how you feel" },
   ];
   return html`<div class="grid-3 review-stats">
     ${tiles.map((t) => html`<div key=${t.label} class=${`review-stat ${t.tone ? "tone-" + t.tone : ""} ${t.hl ? "hl" : ""} ${t.value === none ? "empty" : ""}`}>
-      <span class="review-stat-emoji">${t.e}</span>
+      <span class="review-stat-label"><span class="review-stat-emoji">${t.e}</span>${t.label}</span>
       <strong class="review-stat-value serif">${t.value}</strong>
-      <span class="review-stat-label">${t.label}</span>
       <span class="review-stat-sub">${t.sub}</span>
     </div>`)}
   </div>`;
@@ -173,10 +178,15 @@ function MoodMix({ s }) {
 
 /* ───────────── patterns / wins / friction / upgrade ───────────── */
 
-function ListCard({ title, ico, tone, items }) {
+function ListCard({ title, ico, tone, items, max = 99 }) {
+  const [all, setAll] = useState(false);
+  const shown = all ? items : items.slice(0, max);
   return html`<div class=${`card review-list tone-${tone}`}>
-    <div class="card-head"><span class="card-kicker">${icon(ico, 14)} ${title}</span></div>
-    <ul>${items.map((it, i) => html`<li key=${i}><span class="review-li-emoji">${it.emoji}</span><span>${it.text}</span></li>`)}</ul>
+    <div class="card-head"><span class="card-kicker">${icon(ico, 14)} ${title}</span>
+      ${items.length > 1 && html`<span class="muted xs">${items.length}</span>`}</div>
+    <ul>${shown.map((it, i) => html`<li key=${i}><span class="review-li-emoji">${it.emoji}</span><span>${it.text}</span></li>`)}</ul>
+    ${items.length > max && html`<button class="link small review-more" onClick=${() => { tap(); setAll(!all); }}>
+      ${all ? "Show fewer" : `+ ${items.length - max} more`}</button>`}
   </div>`;
 }
 
@@ -220,8 +230,8 @@ function PlannedActual({ s }) {
     { id: "planned", label: "Untouched", n: p.planned, c: "var(--track)" },
   ].filter((x) => x.n);
   return html`<div class="card review-pva">
-    <div class="card-head"><span class="card-kicker">${icon("plan", 14)} Planned vs actual</span>
-      <span class="muted xs">the original plan stays visible</span></div>
+    <div class="card-head"><span class="card-kicker">${icon("plan", 14)} Planned vs actual</span></div>
+    <p class="card-sub review-pva-sub">The original plan stays visible — this is how the days bent around it.</p>
     ${p.total
       ? html`<div class="review-pva-bar">${segs.map((x) => html`<span key=${x.id} style=${`flex:${x.n};background:${x.c}`}></span>`)}</div>
         <div class="chip-wrap review-pva-legend">${segs.map((x) => html`<span key=${x.id} class="tag"><i style=${`background:${x.c}`}></i>${x.label} ${x.n}</span>`)}</div>
@@ -230,7 +240,7 @@ function PlannedActual({ s }) {
           : html`${plural(p.done, "block")} done as planned out of ${p.total}.`}</p>`
       : html`<p class="small muted">No plan blocks this ${s.word}. The Plan tab keeps your original plan visible while the day bends around it.</p>`}
     ${s.habits.planned > 0 && html`<div class="review-pva-row">
-      <div class="row-flex between small"><span>✅ Habits</span><span class="muted">${s.habits.done} of ~${s.habits.planned}</span></div>
+      <div class="row-flex between small"><span>✅ Habits</span><span class="muted">${s.habits.done} of ${s.habits.planned} planned</span></div>
       <${Bar} value=${s.habits.done} max=${s.habits.planned} color="var(--butter)" />
     </div>`}
     ${s.meals.days > 0 && html`<div class="review-pva-row">

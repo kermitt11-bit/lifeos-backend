@@ -24,7 +24,7 @@ const toneOf = (area) => "plan-tone-" + P.areaInfo(area).tone;
 const shortDay = (k) => fmtDate(parseKey(k), { weekday: "short" });
 const longDay = (k) => fmtDate(parseKey(k), { weekday: "long", day: "numeric", month: "long" });
 /** award() already toasts when XP is new; otherwise give a quiet confirmation. */
-const say = (ev, msg) => { success(); if (!ev && msg) toast(msg); };
+const say = (ev, msg) => { success(); if (!(ev && ev.xp) && msg) toast(msg); };
 
 export function PlanView({ query = {} }) {
   const today = dateKey();
@@ -63,7 +63,7 @@ export function PlanView({ query = {} }) {
     <${WeekStrip} date=${date} today=${today} onPick=${pick} />
 
     <div class="chip-row plan-types" role="group" aria-label="Day type">
-      ${DAY_TYPES.map((t) => html`<${Chip} key=${t.id} active=${t.id === type && (presets.length > 0 || !rows.length)}
+      ${DAY_TYPES.map((t) => html`<${Chip} key=${t.id} active=${t.id === type}
         onClick=${() => chooseType(t.id)}>${t.emoji} ${t.label}</${Chip}>`)}
     </div>
 
@@ -88,7 +88,7 @@ export function PlanView({ query = {} }) {
         <button class="icon-btn plan-add" aria-label="Add a block" onClick=${() => { tap(); setOpen({ kind: "add" }); }}>${icon("plus", 20)}</button>
       </div>
       ${view === "side"
-        ? html`<${SideBySide} rows=${rows} nowMin=${nowMin} onOpen=${(r) => setOpen({ kind: "block", key: r.key })} />`
+        ? html`<${SideBySide} rows=${rows} nowMin=${nowMin} pastDay=${date < today} onOpen=${(r) => setOpen({ kind: "block", key: r.key })} />`
         : html`<${TimelineList} rows=${rows} nowMin=${nowMin} onOpen=${(r) => setOpen({ kind: "block", key: r.key })} />`}
       <p class="plan-foot faint xs center">The original plan never disappears. Tap any block to bend it.</p>`}
 
@@ -203,9 +203,11 @@ function SoftenCard({ date, mode, softened }) {
   const swaps = P.softenSwaps(date, mode);
   const m = dayModeFor(mode);
   if (!skips.length && !swaps.length) {
-    return softened ? html`<div class="card pad-sm tone-lavender plan-soft-done">
-      <p class="small">${m.emoji} <strong>Softened.</strong> Meals, sleep, one movement and one joy — that's a full day today.</p>
-    </div>` : null;
+    return html`<div class="card pad-sm tone-lavender plan-soft-done">
+      <p class="small">${m.emoji} ${softened
+        ? html`<strong>Softened.</strong> Meals, sleep, one movement and one joy — that's a full day today.`
+        : html`<strong>${m.label}.</strong> What's left today is already gentle. Skip anything else with a tap — the original stays.`}</p>
+    </div>`;
   }
   const byKey = Object.fromEntries(P.timeline(date).map((r) => [r.key, r]));
   const items = [
@@ -273,7 +275,7 @@ function withNow(rows, nowMin, keyOf) {
 }
 const FLAGS = { moved: ["lav", "moved"], replaced: ["peach", "swapped"], skipped: ["blush", "skipped"] };
 const flagFor = (r) => FLAGS[r.change] || (r.status === "skipped" ? FLAGS.skipped : null);
-const tick = (on) => on && html` <span class="plan-ok">${icon("check", 12)}</span>`;
+const okMark = (on) => on && html` <span class="plan-ok">${icon("check", 12)}</span>`;
 
 function SideBySide({ rows, nowMin, pastDay, onOpen }) {
   const keyOf = (r) => (r.preset && !r.incoming ? r.preset.start : r.start);
@@ -294,7 +296,7 @@ function PresetCell({ r }) {
   const f = r.incoming ? ["sky", `from ${shortDay(p.date)}`] : flagFor(r);
   const was = !!f;
   return html`<div class=${`plan-cell pre ${toneOf(p.area)} ${was ? "was" : ""}`}>
-    <span class="plan-time">${r.incoming ? shortDay(p.date) + " " : ""}${p.start}${tick(r.status === "done" && !r.change)}</span>
+    <span class="plan-time">${r.incoming ? shortDay(p.date) + " " : ""}${p.start}${okMark(r.status === "done" && !r.change)}</span>
     <span class="plan-title"><span class="plan-emo">${p.emoji}</span>${p.title}</span>
     ${f && html`<span class=${"tag plan-flag " + f[0]}>${f[1]}</span>`}
     ${p.note && html`<span class="plan-note">✎ ${p.note}</span>`}
@@ -308,21 +310,23 @@ function ActualCell({ r, past }) {
       <span class="plan-sub">${(r.preset || a).reason || "and that's allowed"}</span></div>`;
   }
   if (r.away) {
-    return html`<div class="plan-cell act moved"><span class="plan-time">${shortDay(r.away)} · ${a.start}${tick(a.status === "done")}</span>
+    return html`<div class="plan-cell act moved"><span class="plan-time">${shortDay(r.away)} · ${a.start}${okMark(a.status === "done")}</span>
       <span class="plan-title">→ ${a.title}</span><span class="plan-sub">moved to ${shortDay(r.away)}</span></div>`;
   }
   if (a) {
     const kind = r.adhoc ? "added" : r.change === "replaced" ? "swap" : "moved";
     const label = r.adhoc ? "added" : r.change === "replaced" ? "swapped in" : r.incoming ? "moved here" : "moved";
     return html`<div class=${`plan-cell act ${kind} ${a.status === "done" ? "done" : ""}`}>
-      <span class="plan-time">${a.start}${tick(a.status === "done")}</span>
+      <span class="plan-time">${a.start}${okMark(a.status === "done")}</span>
       <span class="plan-title"><span class="plan-emo">${a.emoji}</span>${a.title}</span>
       <span class="plan-sub">${a.status === "done" ? "done · " : ""}${label}</span>
       ${r.adhoc && a.note && html`<span class="plan-note">✎ ${a.note}</span>`}
     </div>`;
   }
   if (r.status === "done") return html`<div class="plan-cell act ok"><span class="plan-big-ok">${icon("check", 16)}</span><span class="plan-title">Done</span></div>`;
-  return html`<div class=${"plan-cell act same " + (past ? "past" : "")}><span class="plan-sub">${past ? "tap to tick or bend" : "as planned"}</span></div>`;
+  return past
+    ? html`<div class="plan-cell act same past" aria-label="Not ticked yet"><span class="plan-hollow"></span></div>`
+    : html`<div class="plan-cell act same"><span class="plan-sub">as planned</span></div>`;
 }
 
 /* ───────────── timeline: one list, originals with their changes ───────────── */
@@ -500,4 +504,156 @@ function AddSheet({ date, onClose }) {
     </div>
     <button class="btn block sage" disabled=${!title.trim()} onClick=${save}>Add to ${isToday ? "today" : shortDay(date)}</button>
   </${Sheet}>`;
+}
+
+/* ───────────── to-dos (v1 task shape) ───────────── */
+
+const dueKey = (t) => (t.dueDate ? dateKey(new Date(t.dueDate)) : null);
+/** ISO for a local date, at "HH:MM" or midday when there's no time. */
+function dueIso(key, time) {
+  const d = parseKey(key);
+  if (time) { const [h, m] = time.split(":").map(Number); d.setHours(h, m, 0, 0); } else d.setHours(12, 0, 0, 0);
+  return d.toISOString();
+}
+
+function Todos({ date, onOpen }) {
+  const [text, setText] = useState("");
+  const isToday = date === dateKey();
+  const all = state.tasks.value;
+  const list = all.filter((t) => dueKey(t) === date).sort((a, b) =>
+    (a.completed - b.completed) || ((b.priority ?? 1) - (a.priority ?? 1)) || String(a.dueDate).localeCompare(String(b.dueDate)));
+  const carried = isToday ? all.filter((t) => !t.completed && dueKey(t) && dueKey(t) < date)
+    .sort((a, b) => String(b.dueDate).localeCompare(String(a.dueDate))) : [];
+  const doneN = list.filter((t) => t.completed).length;
+
+  async function add(e) {
+    e.preventDefault();
+    const title = text.trim();
+    if (!title) return;
+    await upsert("tasks", { title, notes: "", dueDate: dueIso(date), allDay: true, priority: 1, category: "personal",
+      estimateMinutes: 0, completed: false, completedAt: null });
+    setText("");
+    success();
+  }
+  async function toggle(t) {
+    const completed = !t.completed;
+    await upsert("tasks", { ...t, completed, completedAt: completed ? new Date().toISOString() : null });
+    if (completed) say(await award("task", { dedupeKey: `task:${t.id}`, label: t.title }), "Ticked ✓");
+    else tap();
+  }
+  const bring = (t) => upsert("tasks", { ...t, dueDate: dueIso(date, t.allDay ? "" : fmtTime(t.dueDate)) });
+  async function bringAll() { for (const t of carried) await bring(t); say(null, `Brought ${plural(carried.length, "to-do")} into today`); }
+
+  return html`<${Section} title="To-dos" hint=${list.length ? `${doneN} of ${list.length} done` : ""}>
+    <form class="plan-quickadd" onSubmit=${add}>
+      <input value=${text} onInput=${(e) => setText(e.target.value)} aria-label="New to-do"
+        placeholder=${`Add a to-do for ${isToday ? "today" : fmtDate(parseKey(date), { weekday: "long" })}…`} />
+      <button class="icon-btn" type="submit" aria-label="Add to-do" disabled=${!text.trim()}>${icon("plus", 18)}</button>
+    </form>
+
+    ${carried.length > 0 && html`<div class="card pad-sm tone-butter plan-carry">
+      <div class="row-flex between">
+        <p class="small"><strong>${carried.length} carried over</strong> <span class="muted">— not behind, just waiting.</span></p>
+        ${carried.length > 1 && html`<button class="link" onClick=${bringAll}>Bring all</button>`}
+      </div>
+      ${carried.slice(0, 4).map((t) => html`<div key=${t.id} class="plan-carry-row">
+        <span class="plan-carry-title">${t.title}<small class="faint"> · ${fmtDate(t.dueDate, { weekday: "short", day: "numeric", month: "short" })}</small></span>
+        <button class="chip sm" onClick=${async () => { await bring(t); say(null, "Brought forward to today"); }}>Bring forward to today</button>
+      </div>`)}
+      ${carried.length > 4 && html`<p class="faint xs">+ ${carried.length - 4} more, whenever you're ready.</p>`}
+    </div>`}
+
+    ${list.length ? html`<ul class="plan-todos">
+      ${list.map((t) => {
+        const cat = categoryFor(t.category);
+        const meta = [`${cat.icon} ${cat.label}`, !t.allDay && t.dueDate && fmtTime(t.dueDate), t.estimateMinutes && `${t.estimateMinutes} min`].filter(Boolean).join(" · ");
+        return html`<li key=${t.id} class=${"plan-todo " + (t.completed ? "done" : "")}>
+          <button class="plan-tick" aria-label=${(t.completed ? "Untick " : "Tick ") + t.title} onClick=${() => toggle(t)}>
+            <span class=${"tick " + (t.completed ? "on" : "")}>${t.completed && icon("check", 16)}</span>
+          </button>
+          <button class="plan-todo-main" onClick=${() => { tap(); onOpen(t.id); }}>
+            <span class="plan-todo-title">${t.title}</span>
+            <span class="plan-todo-meta">${meta}</span>
+          </button>
+          ${t.priority >= 2 && !t.completed && html`<span class=${"tag " + (t.priority === 3 ? "blush" : "butter")}>${PRIORITIES[t.priority].label}</span>`}
+        </li>`;
+      })}
+    </ul>` : html`<p class="plan-todo-empty muted small">${isToday ? "Nothing on the list today." : "Nothing on the list yet."} One small thing is plenty.</p>`}
+  </${Section}>`;
+}
+
+const ESTIMATES = [0, 10, 15, 30, 45, 60, 90];
+
+function TaskSheet({ task, date, onClose }) {
+  const d0 = task?.dueDate ? new Date(task.dueDate) : parseKey(date);
+  const [title, setTitle] = useState(task?.title || "");
+  const [notes, setNotes] = useState(task?.notes || "");
+  const [due, setDue] = useState(dateKey(d0));
+  const [time, setTime] = useState(task?.dueDate && !task.allDay ? fmtTime(d0) : "");
+  const [priority, setPriority] = useState(task?.priority ?? 1);
+  const [category, setCategory] = useState(task?.category || "personal");
+  const [est, setEst] = useState(task?.estimateMinutes || 0);
+  const [sure, setSure] = useState(false);
+  async function save() {
+    if (!title.trim()) return;
+    await upsert("tasks", {
+      ...(task || {}), title: title.trim(), notes, dueDate: dueIso(due || date, time), allDay: !time, priority, category,
+      estimateMinutes: Number(est) || 0, completed: task?.completed || false, completedAt: task?.completedAt || null,
+    });
+    say(null, task ? "Saved" : "Added ✨");
+    onClose();
+  }
+  async function del() {
+    if (!sure) return setSure(true);
+    await remove("tasks", task.id);
+    toast("Deleted");
+    onClose();
+  }
+  return html`<${Sheet} title=${task ? "Edit to-do" : "New to-do"} onClose=${onClose}
+    actions=${html`<button class="link" disabled=${!title.trim()} onClick=${save}>Save</button>`}>
+    <${Field} label="Title"><input value=${title} onInput=${(e) => setTitle(e.target.value)} placeholder="What's the to-do?" /></${Field}>
+    <${Field} label="Notes"><textarea rows="2" value=${notes} onInput=${(e) => setNotes(e.target.value)} placeholder="Anything future-you should know"></textarea></${Field}>
+    <div class="grid-2">
+      <${Field} label="Day"><input type="date" value=${due} onInput=${(e) => setDue(e.target.value)} /></${Field}>
+      <${Field} label="Time" hint=${time ? "" : "Any time that day"}><input type="time" value=${time} onInput=${(e) => setTime(e.target.value)} /></${Field}>
+    </div>
+    <div class="field"><span class="field-label">Priority</span>
+      <div class="chip-wrap">${PRIORITIES.map((p) => html`<${Chip} key=${p.id} cls="sm" active=${priority === p.id} onClick=${() => setPriority(p.id)}>${p.label}</${Chip}>`)}</div>
+    </div>
+    <div class="field"><span class="field-label">Category</span>
+      <div class="chip-wrap">${TASK_CATEGORIES.map((c) => html`<${Chip} key=${c.id} cls="sm" active=${category === c.id} onClick=${() => setCategory(c.id)}>${c.icon} ${c.label}</${Chip}>`)}</div>
+    </div>
+    <div class="field"><span class="field-label">Estimate</span>
+      <div class="chip-wrap">${ESTIMATES.map((m) => html`<${Chip} key=${m} cls="sm" active=${Number(est) === m} onClick=${() => setEst(m)}>${m ? `${m} min` : "—"}</${Chip}>`)}</div>
+    </div>
+    <button class="btn block sage" disabled=${!title.trim()} onClick=${save}>Save</button>
+    ${task && html`<button class="btn block danger" onClick=${del}>${icon("trash", 16)} ${sure ? "Tap again to delete" : "Delete to-do"}</button>`}
+  </${Sheet}>`;
+}
+
+/* ───────────── AI: next best action, preset kept visible ───────────── */
+
+function PlanAi({ date, sum, type }) {
+  const day = getDay(dateKey());
+  const now = new Date();
+  const next = P.nextUp(date, 4);
+  const open = state.tasks.value.filter((t) => !t.completed && dueKey(t) && dueKey(t) <= date).slice(0, 6);
+  const context = {
+    "time now": `${fmtDate(now, { weekday: "long", day: "numeric", month: "long" })}, ${fmtTime(now)}`,
+    "planning for": date !== dateKey() ? longDay(date) : "",
+    mood: moodFor(day.mood)?.label,
+    energy: day.energy ? energyFor(day.energy).label : "",
+    "day mode": day.mode ? dayModeFor(day.mode).label : "",
+    "day type": P.dayTypeInfo(type).label,
+    "plan so far": `${sum.done} of ${sum.total} done, ${sum.moved} moved, ${sum.replaced} swapped, ${sum.skipped} skipped`,
+    "next blocks": next.map((r) => { const b = r.actual || r.preset; return `${r.start}–${r.end} ${b.title}`; }),
+    "preset plan (keep it visible)": P.planText(date),
+    "open to-dos": open.map((t) => t.title),
+  };
+  return html`<${Card} tone="lavender" cls="plan-ai">
+    <p class="card-kicker">${icon("spark", 14)} Next best action</p>
+    <p class="card-title">Re-plan from right now</p>
+    <p class="card-sub">Uses the time, your mood and energy. Your preset stays visible — it suggests moves and swaps, never deletes.</p>
+    <div class="plan-ai-actions"><${AiActions} kind="planner" context=${context} /></div>
+  </${Card}>`;
 }

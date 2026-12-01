@@ -103,10 +103,11 @@ async function setResting(ref, resting) {
 
 /* ───────────── shared bits ───────────── */
 
-function LevelBadge({ rec, tone }) {
+function LevelBadge({ rec, tone, short }) {
   if (!rec) return null;
   const lvl = Math.min(MAX_LEVEL, rec.level || 1);
-  return html`<span class=${"joy-lvl " + (tone ? "joy-t-" + tone : "")}>${rec.pathDone ? "🌸 Path complete" : `Lv ${lvl} · ${LEVEL_NAMES[lvl]}`}</span>`;
+  const text = rec.pathDone ? (short ? "🌸 Done" : "🌸 Path complete") : short ? `Lv ${lvl}` : `Lv ${lvl} · ${LEVEL_NAMES[lvl]}`;
+  return html`<span class=${"joy-lvl " + (tone ? "joy-t-" + tone : "")}>${text}</span>`;
 }
 
 function EmojiTile({ hb: ref, size = "" }) {
@@ -232,7 +233,8 @@ function PickCard({ pick, first }) {
         <span class="joy-pick-why">${reason}</span>
       </span>
     </button>
-    <p class="joy-pick-entry"><span class="joy-kind">${k.emoji} ${k.label} · ${entry.minutes} min</span>${entry.text}</p>
+    <div class="joy-pick-entry"><span class="joy-kind">${k.emoji} ${k.label} · ${entry.minutes} min</span>
+      ${entry.plan ? html`<ol class="joy-pick-plan">${entry.plan.slice(0, 3).map((s) => html`<li key=${s}>${s}</li>`)}</ol>` : entry.text}</div>
     <button class="btn sm sage joy-pick-go" onClick=${() => { tap(); go(["joy", h.id], { start: entry.kind }); }}>
       ${icon("timer", 16)} Start ${entry.minutes} min
     </button>
@@ -268,15 +270,16 @@ function Pin({ hb: ref, i }) {
   const cat = CATEGORY_META[ref.category];
   return html`<article class=${`joy-pin joy-t-${ref.tone}`}>
     <button class="joy-pin-main" onClick=${() => { tap(); go(["joy", ref.id]); }} aria-label=${`Open ${ref.name}`}>
-      <span class="joy-pin-art" style=${`height:${ART_H[i % ART_H.length]}px`}><span class="joy-pin-emoji">${ref.emoji}</span></span>
+      <span class="joy-pin-art" style=${`height:${ART_H[i % ART_H.length]}px`}>
+        <span class="joy-pin-cat">${cat.emoji} ${cat.label}</span><span class="joy-pin-emoji">${ref.emoji}</span></span>
       <span class="joy-pin-body">
         <span class="joy-pin-name">${ref.name}</span>
         <span class="joy-pin-tag">${ref.tagline}</span>
       </span>
     </button>
     <div class="joy-pin-foot">
-      <span class="joy-pin-cat">${cat.emoji} ${cat.label}</span>
-      ${rec && !rec.resting ? html`<${LevelBadge} rec=${rec} tone=${ref.tone} />`
+      <span class="joy-pin-five">${rec && !rec.resting ? `✓ ${fmtMinutes(rec.minutesTotal || 0)} so far` : "🌱 5-min start"}</span>
+      ${rec && !rec.resting ? html`<${LevelBadge} rec=${rec} tone=${ref.tone} short />`
         : html`<button class="joy-adopt" onClick=${() => adopt(ref)} aria-label=${`Adopt ${ref.name}`}>${icon("plus", 14)} Adopt</button>`}
     </div>
   </article>`;
@@ -292,13 +295,15 @@ function HobbyPage({ id, query }) {
   const [logged, setLogged] = useState(null);
   const [party, setParty] = useState(null);
   const [confirm, setConfirm] = useState(false);
+  const [jump, setJump] = useState(false);
   const waysEl = useRef(null);
 
   useEffect(() => {
-    if (!query.start || !waysEl.current) return;
+    if (!KIND_META[query.start]) return;
+    setOpen(query.start);
     const t = setTimeout(() => waysEl.current && waysEl.current.scrollIntoView({ behavior: "smooth", block: "start" }), 320);
     return () => clearTimeout(t);
-  }, []);
+  }, [query.start]);
 
   if (!ref) {
     return html`<section class="screen joy">
@@ -387,7 +392,7 @@ function HobbyPage({ id, query }) {
                     </div>`
                   : html`<button class="btn sage block joy-levelup" onClick=${() => { tap(); setConfirm(true); }}>${icon("check", 16)} I did this → level up</button>`}
               </div>`}
-              ${st === "next" && html`<button class="link small muted joy-start-here" onClick=${() => setLevel(ref, p.level)}>Already there? Start here</button>`}
+              ${st === "next" && jump && html`<button class="btn sm ghost joy-start-here" onClick=${() => { setJump(false); setLevel(ref, p.level); }}>Start here</button>`}
             </div>
           </li>`;
         })}
@@ -395,6 +400,8 @@ function HobbyPage({ id, query }) {
           <div class="joy-step-card"><p class="joy-step-title">Flourishing</p>
           <p class="joy-step-goal">You walked the whole path. Keep it as pure joy, teach someone, or start a new hobby.</p></div></li>`}
       </ol>
+      ${!rec?.pathDone && level < MAX_LEVEL && html`<button class="link small muted joy-jump" onClick=${() => setJump(!jump)}>
+        ${jump ? "Done choosing" : "Already further along? Choose your starting level"}</button>`}
     </${Section}>
 
     <${Section} title="Project ideas" hint="for where you are">

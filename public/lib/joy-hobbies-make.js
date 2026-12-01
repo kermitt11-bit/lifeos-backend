@@ -45,7 +45,7 @@ export const CREATIVE = [
       { level: 6, title: "Make it your own", goal: "Design your own piece or finish a blanket.", ideas: ["A colourway blanket in your room's palette", "Your own amigurumi design", "A handmade gift for someone you love"] },
     ],
     supplies: ["A 4–5 mm hook", "One ball of smooth DK or aran yarn in a light colour (dark yarn hides stitches)", "Scissors and a blunt yarn needle", "Hobbycraft or charity shops for cheap yarn"],
-    social: "Join a stitch-and-bitch or yarn meetup (London has loads — search Meetup for 'crochet London'), or teach a cousin the granny square over tea.",
+    social: "Join a knit-and-natter or yarn meetup (London has loads — search Meetup for 'crochet London'), or teach a cousin the granny square over tea.",
     why: "Repetitive, rhythmic stitches calm a busy nervous system, and every row is visible progress. It's the opposite of doom-scrolling: your hands make something while your mind rests.",
   },
   {

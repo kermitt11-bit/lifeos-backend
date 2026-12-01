@@ -122,7 +122,7 @@ const family = (start, end, title = "Family time", emoji = "🤍", hint = "Sit w
 export const PRESET_TEMPLATES = {
   work: [
     wake("07:00"),
-    T("morning", "07:15", "07:45", "Morning reset", "care", "🧴", "Shower, skincare, get dressed. That's a win already."),
+    T("amreset", "07:15", "07:45", "Morning reset", "care", "🧴", "Shower, skincare, get dressed. That's a win already."),
     T("commute", "07:50", "08:30", "Commute", "work", "🚆", "Podcast, playlist or just exist."),
     breakfast("At your desk or before you leave. Protein + carb + fruit."),
     T("focus", "09:00", "11:00", "Focus block", "work", "💻", "Your sharpest hours. One thing, phone face-down."),
@@ -144,7 +144,7 @@ export const PRESET_TEMPLATES = {
   ],
   wfh: [
     wake("07:30"),
-    T("morning", "07:45", "08:15", "Morning reset — properly dressed", "care", "🧴", "WFH still deserves real clothes. Shower, skincare, hair."),
+    T("amreset", "07:45", "08:15", "Morning reset — properly dressed", "care", "🧴", "WFH still deserves real clothes. Shower, skincare, hair."),
     T("desk", "08:15", "08:25", "Set up your desk", "home", "🪴", "Clear surface, water bottle, window open."),
     breakfast("Away from the laptop. Protein + carb + fruit."),
     T("focus", "09:00", "11:00", "Deep focus block", "work", "💻", "Your sharpest hours. One tab, one task."),
@@ -166,7 +166,7 @@ export const PRESET_TEMPLATES = {
   ],
   gym: [
     wake("07:00"),
-    T("morning", "07:15", "07:45", "Morning reset", "care", "🧴", "Shower, skincare, pack your gym bag."),
+    T("amreset", "07:15", "07:45", "Morning reset", "care", "🧴", "Shower, skincare, pack your gym bag."),
     T("commute", "07:50", "08:30", "Commute", "work", "🚆", "Podcast, playlist or just exist."),
     breakfast("Protein + carb + fruit — fuel for later."),
     T("focus", "09:00", "11:00", "Focus block", "work", "💻", "Your sharpest hours. One thing, phone face-down."),
@@ -189,7 +189,7 @@ export const PRESET_TEMPLATES = {
   weekend: [
     wake("08:00", "Slow wake, water + daylight", "No alarm energy. Water, curtains, a stretch."),
     breakfast("Something cosy — oats, a yoghurt bowl or toast with toppings."),
-    T("morning", "09:15", "09:45", "Morning reset", "care", "🧴", "Shower, skincare, comfy-but-cute clothes."),
+    T("amreset", "09:15", "09:45", "Morning reset", "care", "🧴", "Shower, skincare, comfy-but-cute clothes."),
     T("walk", "10:00", "10:45", "Weekend walk", "move", "🌾", "Tottenham Marshes or the Lordship Rec lake loop."),
     midMorning(),
     T("errands", "11:15", "12:30", "Errands + food shop", "home", "🛒", "Use the list. Bring a snack."),
@@ -208,7 +208,7 @@ export const PRESET_TEMPLATES = {
   rest: [
     wake("08:00", "Slow wake, water + daylight", "No rush at all."),
     breakfast("Cosy and simple. In bed is allowed."),
-    T("morning", "09:30", "10:00", "Gentle reset — shower + comfy clothes", "care", "🛁", "Fresh clothes change the whole day."),
+    T("amreset", "09:30", "10:00", "Gentle reset — shower + comfy clothes", "care", "🛁", "Fresh clothes change the whole day."),
     midMorning(),
     T("walk", "11:30", "11:45", "Gentle walk", "move", "🍃", "Fifteen minutes of fresh air. Slow is perfect."),
     joy("12:15", "13:15", "Restorative joy", "Reading, a puzzle, crochet — something soft."),

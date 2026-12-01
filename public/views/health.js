@@ -60,7 +60,7 @@ function TargetBars({ values, target, labels, color, height = 66, fmt }) {
     <div class="body-bars-plot" style=${`height:${height}px`}>
       ${target > 0 && html`<span class="body-bars-target" style=${`bottom:${(target / max) * 100}%`}></span>`}
       ${values.map((v, i) => html`<span key=${i} title=${fmt ? fmt(v) : v}
-        class=${["body-bar", v >= target && v > 0 && "met", !v && "empty", i === values.length - 1 && "now"].filter(Boolean).join(" ")}
+        class=${["body-bar", v >= target && v > 0 && "met", !v && "nil", i === values.length - 1 && "now"].filter(Boolean).join(" ")}
         style=${`height:${v ? Math.max(6, (v / max) * 100) : 5}%`}></span>`)}
     </div>
     ${labels && html`<div class="body-bars-labels">${labels.map((l, i) => html`<span key=${i}>${l}</span>`)}</div>`}

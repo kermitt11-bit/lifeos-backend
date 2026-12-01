@@ -5,7 +5,7 @@
 // The other engines are optional imports: if one is missing, a gentle built-in
 // fallback answers instead.
 
-import { html, useState, useRef } from "../lib/ui.js";
+import { html, useState, useRef, useEffect } from "../lib/ui.js";
 import { state, getDay } from "../lib/store.js";
 import { Hero, Chip } from "../lib/components.js";
 import { icon } from "../lib/icons.js";
@@ -26,10 +26,13 @@ const QUICK = [
 /* ───────────── optional engines (other modules) ───────────── */
 
 const mods = new Map();
+const loaded = {}; // resolved modules, for synchronous use once they've arrived
 function need(path) {
-  if (!mods.has(path)) mods.set(path, import(path).catch((e) => { console.warn("Ask: optional module unavailable", path, e && e.message); return null; }));
+  if (!mods.has(path)) mods.set(path, import(path).then((m) => (loaded[path] = m))
+    .catch((e) => { console.warn("Ask: optional module unavailable", path, e && e.message); return null; }));
   return mods.get(path);
 }
+const FLOW = "../lib/flow.js";
 const onToday = (v, key = dateKey()) => !!v && (String(v).slice(0, 10) === key || (String(v).length > 10 && dateKey(new Date(v)) === key));
 const CRISIS = /\b(suicid\w*|kill(ing)? myself|end (it all|my life)|self[- ]?harm\w*|hurt(ing)? myself|cut(ting)? myself|don'?t want to (be here|live|exist)|no reason to live|better off without me|can'?t (go on|stay safe))\b/i;
 const TOPICS = [
@@ -50,7 +53,11 @@ function snapshot(now = new Date()) {
   const t = { waterMl: 2000, sleepH: 8, steps: 8000, glassMl: 250, ...(p.targets || {}) };
   const eaten = state.mealLogs.value.filter((l) => onToday(l.date) && l.status === "eaten").map((l) => l.slot);
   const m = nowMinutes(now);
-  const next = MEAL_SLOTS.find((s) => !eaten.includes(s.id) && hhmmToMinutes(s.time) >= m - 45) || null;
+  // The meal that's open now (Home's rhythm when available, so every screen agrees).
+  const mm = loaded[FLOW] && loaded[FLOW].mealMoment ? loaded[FLOW].mealMoment(now) : null;
+  const open = mm && (mm.due || (mm.current && !mm.current.settled ? mm.current : null) || mm.upcoming);
+  const next = (open && MEAL_SLOTS.find((s) => s.id === open.id))
+    || MEAL_SLOTS.find((s) => !eaten.includes(s.id) && hhmmToMinutes(s.time) >= m - 45) || null;
   return {
     now, p, day, t, eaten, next,
     mood: moodFor(day.mood), energy: day.energy ? energyFor(day.energy) : null,
@@ -120,7 +127,11 @@ async function answerPlanner(s) {
 
 async function answerFood(s) {
   const pantry = state.pantry.value.map((x) => x.name);
-  const slot = s.next || MEAL_SLOTS[0];
+  await need(FLOW);
+  const fresh = snapshot(s.now);
+  // "Build a meal" means a meal: the Snack Box only once the main meals are settled.
+  let slot = fresh.next || MEAL_SLOTS[0];
+  if (slot.kind === "treat" && !fresh.eaten.includes("dinner")) slot = MEAL_SLOTS.find((x) => x.id === "dinner");
   const eng = await need("../lib/meal-engine.js");
   const note = pantry.length ? null : "Add what's in your kitchen to the Pantry and these get much more personal.";
   if (eng && slot.kind === "treat" && eng.suggestTreats) {
@@ -237,4 +248,118 @@ async function answerFor(kind, s, text = "") {
   if (t) { const a = await answerFor(t, s); return { ...a, kicker: "A built-in idea while you ask" }; }
   const a = await answerPlanner(s);
   return { ...a, kicker: "Meanwhile, the next kind thing" };
+}
+
+/* ───────────── the screen ───────────── */
+
+let THREAD = []; // this session's conversation (newest first); survives moving between screens
+let seq = 0;
+
+function ContextStrip({ s }) {
+  const pills = [
+    { e: "🕐", t: `${fmtTime(s.now)} · ${timePeriod(s.now)}` },
+    s.mood ? { e: s.mood.emoji, t: s.mood.label } : { e: "🌤", t: "Check in", to: "home", tone: "lav" },
+    s.energy && { e: s.energy.emoji, t: s.energy.short },
+    s.mode && { e: s.mode.emoji, t: s.mode.label },
+    s.next && { e: s.next.emoji, t: `${s.next.label} ${s.next.time}`, to: "food" },
+    { e: "💧", t: `${fmtMl(s.water)} / ${fmtMl(s.t.waterMl)}` },
+    s.day.steps && { e: "👟", t: fmtSteps(s.day.steps) },
+  ].filter(Boolean);
+  return html`<div class="ask-ctx" aria-label="Right now">
+    ${pills.map((x, i) => x.to
+      ? html`<button key=${i} class=${"ask-pill " + (x.tone || "")} onClick=${() => go(x.to)}><span>${x.e}</span>${x.t}</button>`
+      : html`<span key=${i} class="ask-pill"><span>${x.e}</span>${x.t}</span>`)}
+  </div>`;
+}
+
+function Answer({ item }) {
+  const a = item.answer;
+  if (!a) return html`<div class="card ask-a ask-pending"><span class="ask-dots"><i></i><i></i><i></i></span><span class="muted small">Looking at your day…</span></div>`;
+  return html`<div class=${"card ask-a " + (a.care ? "ask-care" : "")}>
+    <p class="card-kicker">${a.care ? icon("heart", 14) : icon("leaf", 14)} ${a.care ? "Please reach out" : a.kicker || "Built-in answer · works offline"}</p>
+    <h3 class="ask-a-title"><span class="ask-a-emoji">${a.emoji}</span><span>${a.title}${a.sub && html`<small class="muted">${a.sub}</small>`}</span></h3>
+    ${a.lines && a.lines.length > 0 && html`<ul class="ask-lines">
+      ${a.lines.map((l, i) => html`<li key=${i}><span class="ask-line-emoji">${l.emoji}</span><span><span>${l.text}</span>${l.sub && html`<small class="muted">${l.sub}</small>`}</span></li>`)}
+    </ul>`}
+    ${a.care && html`<div class="ask-care-actions">
+      <a class="btn sm blush" href="tel:116123">${icon("heart", 15)} Call 116 123</a>
+      <a class="btn sm ghost" href="sms:85258?&body=SHOUT">Text SHOUT</a>
+    </div>`}
+    ${a.note && html`<p class="ask-note">${a.note}</p>`}
+    ${a.links && a.links.length > 0 && html`<div class="ask-links">
+      ${a.links.map((l, i) => html`<button key=${i} class=${"btn sm " + (i ? "ghost" : "soft")} onClick=${() => go(l.to, l.query)}>${l.label}${i ? "" : html` ${icon("chev", 14)}`}</button>`)}
+    </div>`}
+    <div class="ask-ai">
+      <${AiActions} kind=${item.kind} context=${item.context} extra=${item.extra}
+        label=${a.care ? "Want to talk it through as well?" : item.kind === "builder" ? "Send it to" : "Want more? Ask with your rules + today"} />
+    </div>
+  </div>`;
+}
+
+export function AskView() {
+  const [thread, setThread] = useState(THREAD);
+  const [, setReady] = useState(!!loaded[FLOW]);
+  useEffect(() => { if (!loaded[FLOW]) need(FLOW).then(() => setReady(true)); }, []);
+  const [text, setText] = useState("");
+  const [mode, setMode] = useState("free"); // "free" | "builder"
+  const box = useRef(null);
+  const s = snapshot();
+  const name = (s.p.userName || "").trim();
+
+  const commit = (fn) => { THREAD = fn(THREAD); setThread(THREAD); };
+
+  async function ask(kind, q, extra = "") {
+    const id = ++seq;
+    const snap = snapshot();
+    commit((t) => [{ id, kind, q, extra, context: baseContext(snap), answer: null }, ...t].slice(0, 20));
+    let answer, context;
+    try { [answer, context] = await Promise.all([answerFor(kind, snap, extra), contextFor(kind === "free" ? topicOf(extra) || "free" : kind, snap)]); }
+    catch (e) { console.warn("Ask:", e); answer = { emoji: "🌿", title: "No built-in answer for this one", lines: [L("✨", "ChatGPT and Claude below already know your rules and today's context.")] }; context = baseContext(snap); }
+    commit((t) => t.map((x) => (x.id === id ? { ...x, answer, context } : x)));
+    requestAnimationFrame(() => { const el = document.getElementById("ask-" + id); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); });
+  }
+
+  function chip(kind) {
+    if (kind === "builder") { setMode("builder"); setTimeout(() => box.current && box.current.focus(), 30); return; }
+    ask(kind, AI_TASKS[kind].title);
+  }
+  function send() {
+    const q = text.trim();
+    if (!q) { box.current && box.current.focus(); return; }
+    ask(mode, q, q);
+    setText(""); setMode("free");
+  }
+
+  return html`<section class="screen ask">
+    <${Hero} eyebrow=${greeting(name, s.now)} title="Ask" italic="what do you need?"
+      sub="A built-in answer first. Then ChatGPT or Claude, already briefed on you." />
+    <${ContextStrip} s=${s} />
+
+    <div class="card ask-compose">
+      <div class="chip-wrap ask-chips">
+        ${QUICK.map(([id, e, label]) => html`<${Chip} key=${id} active=${id === "builder" && mode === "builder"} onClick=${() => chip(id)}>${e} ${label}</${Chip}>`)}
+      </div>
+      ${mode === "builder" && html`<div class="row-flex between ask-mode"><span class="tag lav">🛠 Feature idea</span>
+        <button class="link small muted" onClick=${() => setMode("free")}>Ask a question instead</button></div>`}
+      <div class="ask-input">
+        <textarea ref=${box} rows="2" value=${text} onInput=${(e) => setText(e.target.value)}
+          onKeyDown=${(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) send(); }}
+          placeholder=${mode === "builder" ? "Describe the feature you'd love…" : "Or ask anything — “I'm overwhelmed and haven't eaten”"}></textarea>
+        <button class="btn sage ask-send" onClick=${send} aria-label="Ask" disabled=${!text.trim()}>${icon("spark", 18)}</button>
+      </div>
+    </div>
+
+    ${thread.length === 0 ? html`<div class="ask-empty">
+        <p class="serif">Nothing is too small to ask.</p>
+        <p class="muted small">Tap a chip or type how you feel. Every answer works offline, and the ChatGPT / Claude buttons hand over your food rules, mood, energy and the time — no copying, no explaining.</p>
+      </div>`
+      : html`<div class="ask-thread">
+        <div class="row-flex between"><h2 class="section-title">This session</h2>
+          <button class="link small muted" onClick=${() => commit(() => [])}>Clear</button></div>
+        ${thread.map((item) => html`<article class="ask-turn" id=${"ask-" + item.id} key=${item.id}>
+          <div class="ask-q"><span>${item.q}</span></div>
+          <${Answer} item=${item} />
+        </article>`)}
+      </div>`}
+  </section>`;
 }

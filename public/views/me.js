@@ -42,7 +42,7 @@ function MeHeader({ info, name }) {
       <p class="me-line">${st.line}</p>
     </div>
     <button class=${"me-avatar bloom-tone-" + stageIndex(info.level)} onClick=${() => { tap(); go("me/bloom"); }} aria-label="Open your bloom">
-      <${BloomArt} stage=${stageIndex(info.level)} grow=${stageGrowth(info)} size=${104} />
+      <${BloomArt} stage=${stageIndex(info.level)} grow=${stageGrowth(info)} size=${112} crop=${true} />
     </button>
   </header>`;
 }
@@ -60,7 +60,8 @@ function BloomCard({ info }) {
     return lastNDays(28).map((k) => ({ k, xp: by[k] || 0 }));
   }, [xpLen]);
   const weekXp = garden.slice(-7).reduce((s, d) => s + d.xp, 0);
-  const lvl = (x) => (!x ? 0 : x < 20 ? 1 : x < 45 ? 2 : 3);
+  const peak = Math.max(1, ...garden.map((d) => d.xp));
+  const lvl = (x) => (!x ? 0 : Math.min(3, 1 + Math.floor((x / peak) * 2.999)));
   const today = dateKey();
   return html`<button class="card gradient-sage tappable me-bloom" onClick=${() => { tap(); go("me/bloom"); }}>
     <div class="card-head">
@@ -82,7 +83,7 @@ function BloomCard({ info }) {
     </div>
     <div class="me-xp">
       <div class="row-flex between small"><b>Level ${info.level}</b><span class="muted">${info.into} / ${info.need} XP</span></div>
-      <${Bar} value=${info.into} max=${info.need} height=${8} color="linear-gradient(90deg, var(--sage), color-mix(in srgb, var(--sage) 40%, var(--lavender)))" />
+      <${Bar} value=${info.into} max=${info.need} height=${8} color="var(--sage)" />
       <p class="xs muted">${nx ? `${nx.emoji} ${nx.name} at level ${nx.from}` : "🕊 Sanctuary reached — keep tending"}</p>
     </div>
   </button>`;

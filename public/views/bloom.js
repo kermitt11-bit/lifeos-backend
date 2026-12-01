@@ -60,6 +60,7 @@ function Plant(bx, by, h, kind, tone = "blush", fr = 1) {
     ${Stem(bx, by, h, kind === "sprout" ? 2.6 : 3)}
     ${kind !== "sprout" && html`${Leaf(bx, by - h * 0.28, -150, 22 * fr)}${Leaf(bx, by - h * 0.38, -28, 24 * fr)}`}
     ${kind === "bloom" && html`${Leaf(bx, by - h * 0.62, -160, 17 * fr, "l2")}${Leaf(bx, by - h * 0.55, -18, 16 * fr, "l2")}`}
+    ${kind === "bud" && Leaf(bx, by - h * 0.6, -150, 15 * fr, "l2")}
     ${kind === "sprout" && html`${Leaf(bx, top + 2, -155, 20 * fr)}${Leaf(bx, top + 2, -25, 22 * fr, "l2")}`}
     ${kind === "bud" && Bud(bx, top, fr, tone)}
     ${kind === "bloom" && Flower(bx, top, fr, tone)}
@@ -67,6 +68,8 @@ function Plant(bx, by, h, kind, tone = "blush", fr = 1) {
 }
 const Pot = () => html`<g>
   <path class="ba-pot" d="M67 179H133L126 213Q125 218 119 218H81Q75 218 74 213Z" />
+  <path class="ba-pot-shine" d="M78 186L81.5 210" />
+  <path class="ba-pot-band" d="M69.5 190H130.5" />
   <rect class="ba-pot-rim" x="61" y="168" width="78" height="13" rx="5" />
   <ellipse class="ba-soil" cx="100" cy="169.5" rx="33" ry="3.4" />
 </g>`;
@@ -82,7 +85,9 @@ const Bed = () => html`<g>
  * Pure SVG; motion (sway, twinkle, drifting petals) lives in styles/me.css
  * and switches off under prefers-reduced-motion.
  */
-export function BloomArt({ stage = 0, grow = 0.5, size = 220, still = false, cls = "" }) {
+let artSeq = 0;
+export function BloomArt({ stage = 0, grow = 0.5, size = 220, still = false, crop = false, cls = "" }) {
+  const uid = useMemo(() => "ba" + ++artSeq, []);
   const g = Math.max(0, Math.min(1, grow));
   const k = 0.84 + 0.16 * g; // the plant visibly fills out within a stage
   const art = STAGE_ART[Math.max(0, Math.min(5, stage))];
@@ -108,8 +113,12 @@ export function BloomArt({ stage = 0, grow = 0.5, size = 220, still = false, cls
   const sparks = [[42, 70, 0.9, 0], [158, 58, 1.1, 1.1], [150, 120, 0.7, 2.2], [52, 132, 0.8, 0.6], [100, 34, 0.7, 1.7], [176, 92, 0.6, 2.8]]
     .slice(0, 2 + stage);
   return html`<svg class=${`bloom-art stage-${art} ${still ? "still" : ""} ${cls}`} width=${size} height=${size}
-      viewBox="0 0 200 220" role="img" aria-label=${`Your bloom: ${STAGES[stage].name}`}>
-    <circle class="ba-halo" cx="100" cy="112" r=${70 + stage * 4} />
+      viewBox=${crop ? (stage >= 4 ? "10 14 180 210" : "26 44 148 180") : "0 0 200 220"} role="img" aria-label=${`Your bloom: ${STAGES[stage].name}`}>
+    <defs><radialGradient id=${uid + "-glow"}>
+      <stop offset="0" class="ba-glow-a" /><stop offset=".62" class="ba-glow-b" /><stop offset="1" class="ba-glow-c" />
+    </radialGradient></defs>
+    <circle cx="100" cy="112" r=${84 + stage * 3} fill=${`url(#${uid}-glow)`} />
+    <ellipse class="ba-shadow" cx="100" cy="219" rx=${potted ? 42 : 84} ry="4" />
     ${art === "sanctuary" && html`<g>
       <path class="ba-arch" d="M34 216V112A66 66 0 0 1 166 112V216" />
       ${[[34, 150], [36, 118], [48, 84], [72, 58], [100, 47], [128, 58], [152, 84], [164, 118], [166, 150]].map(([x, y], i) =>
@@ -231,6 +240,7 @@ function Streaks() {
         const keys = daysWith(s.kind);
         const set = new Set(keys);
         const n = softStreak(keys);
+        const wk = week.filter((k) => set.has(k)).length;
         return html`<div class=${`card pad-sm tone-${s.tone} bloom-streak`} key=${s.label}>
           <div class="row-flex between">
             <span class="bloom-streak-emoji">${s.emoji}</span>
@@ -238,12 +248,14 @@ function Streaks() {
           </div>
           ${n
             ? html`<div class="bloom-streak-num serif">${n}<small>${n === 1 ? " day" : " days"}</small></div>`
-            : html`<div class="bloom-streak-num serif fresh">Fresh start</div>`}
+            : wk
+              ? html`<div class="bloom-streak-num serif">${wk}<small> of last 7</small></div>`
+              : html`<div class="bloom-streak-num serif fresh">Fresh start</div>`}
           <div class="bloom-streak-label">${s.label}</div>
           <div class="bloom-week" aria-label="last 7 days">
             ${week.map((k) => html`<i key=${k} class=${(set.has(k) ? "on " : "") + (k === today ? "today" : "")}></i>`)}
           </div>
-          ${!n && html`<span class="xs muted">${s.hint}</span>`}
+          ${!n && html`<span class="xs muted">${wk ? "streak restarts with your next one" : s.hint}</span>`}
         </div>`;
       })}
     </div>
@@ -253,6 +265,7 @@ function Streaks() {
 /* ───────────── XP: 14 days + legend ───────────── */
 
 function XpCard() {
+  const [legend, setLegend] = useState(false);
   const data = xpByDay(14);
   const total = data.reduce((s, d) => s + d.xp, 0);
   const best = data.reduce((m, d) => (d.xp > m.xp ? d : m), data[0]);
@@ -264,18 +277,22 @@ function XpCard() {
       <span class="tag sage">+${total} XP</span>
     </div>
     <${MiniBars} values=${data.map((d) => d.xp)} labels=${labels} height=${64}
-      color="linear-gradient(180deg, var(--sage), color-mix(in srgb, var(--sage) 45%, var(--lavender)))" />
+      color="linear-gradient(180deg, var(--sage), color-mix(in srgb, var(--sage) 55%, var(--sage-soft)))" />
     <p class="muted small bloom-xp-note">${total
       ? `Your brightest day was ${fmtDate(parseKey(best.key), { weekday: "long", day: "numeric", month: "short" })} (+${best.xp}). Quiet days are part of the rhythm.`
       : "Your first XP is one gentle action away."}</p>
     <div class="divider"></div>
     <p class="card-kicker bloom-legend-head">${icon("spark", 14)} What earns XP</p>
     <div class="bloom-legend">
-      ${kinds.map(([k, d]) => html`<div key=${k} class=${"bloom-legend-row " + (k === "recovery" ? "top" : "")}>
+      ${(legend ? kinds : kinds.slice(0, 1)).map(([k, d]) => html`<div key=${k} class=${"bloom-legend-row " + (k === "recovery" ? "top" : "")}>
         <span class="bloom-legend-emoji">${d.emoji}</span><span class="bloom-legend-label">${d.label}</span><b>+${d.xp}</b>
       </div>`)}
     </div>
-    <p class="xs muted bloom-legend-note">Recovery earns the most, on purpose. Moving or skipping a plan block earns XP too — adapting is a skill, not a failure.</p>
+    ${legend
+      ? html`<p class="xs muted bloom-legend-note">Recovery earns the most, on purpose. Moving or skipping a plan block earns XP too — adapting is a skill, not a failure.</p>`
+      : null}
+    <button class="link small bloom-legend-toggle" onClick=${() => { tap(); setLegend(!legend); }}>
+      ${legend ? "Show less" : `See all ${kinds.length} ways to earn XP`}</button>
   </div>`;
 }
 

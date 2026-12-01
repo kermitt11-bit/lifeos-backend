@@ -40,7 +40,7 @@ export function findDate(text) {
   return null;
 }
 
-const KCAL_RE = [/(\d[\d,]*(?:\.\d+)?)\s*(?:kcal|kcals|cals?|calories|kilocalories)\b/i, /(?:calories|kcal|cals?|burn(?:ed|t)?|energy)\s*[:=\-]?\s*(\d[\d,]*(?:\.\d+)?)/i];
+const KCAL_RE = [/(\d[\d,]*(?:\.\d+)?)[ \t]*(?:kcal|kcals|cals?|calories|kilocalories)\b/i, /(?:calories|kcal|cals?|burn(?:ed|t)?|energy)[ \t]*[:=\-]?[ \t]*(\d[\d,]*(?:\.\d+)?)/i];
 const STAT_LINE = /(\bk?cals?\b|kcal|calorie|\bmins?\b|minutes?|duration|\btime\b|completed?|well done|great job|congrat|amazing|justfit|share|download|streak|\bbpm\b|heart rate|you did it|keep it up|^\d+$)/i;
 const WORKOUT_WORD = /(pilates|yoga|hiit|walk|workout|abs|glute|booty|stretch|cardio|dance|sculpt|strength|full[- ]body|core|arms?|legs?|chair|wall|somatic|lazy|toning|fat|cardio|barre|tabata|mobility|session|challenge)/i;
 
@@ -49,11 +49,11 @@ export function parseJustFit(text, today = dateKey()) {
   const t = String(text || "").replace(/\r/g, "").replace(EMOJI, " ");
   if (!t.trim()) return null;
   let minutes = 0;
-  let m = t.match(/(?:duration|time|workout time|total)\s*[:\-]?\s*(\d{1,2}):(\d{2})(?::(\d{2}))?/i) || t.match(/\b(\d{1,2}):(\d{2}):(\d{2})\b/);
+  let m = t.match(/(?:duration|time|workout time|total)[ \t]*[:\-]?[ \t]*(\d{1,2}):(\d{2})(?::(\d{2}))?/i) || t.match(/\b(\d{1,2}):(\d{2}):(\d{2})\b/);
   if (m) minutes = m[3] !== undefined ? +m[1] * 60 + +m[2] + +m[3] / 60 : +m[1] + +m[2] / 60;
-  if (!minutes && (m = t.match(/(\d+)\s*h(?:ours?|rs?)?\s*(\d+)\s*m(?:in(?:ute)?s?)?\b/i))) minutes = +m[1] * 60 + +m[2];
-  if (!minutes && (m = t.match(/(\d+(?:\.\d+)?)\s*(?:mins?|minutes?|m)\b/i))) minutes = +m[1];
-  if (!minutes && (m = t.match(/(?:duration|time)\s*[:\-]?\s*(\d+(?:\.\d+)?)/i))) minutes = +m[1];
+  if (!minutes && (m = t.match(/(\d+)[ \t]*h(?:ours?|rs?)?[ \t]*(\d+)[ \t]*m(?:in(?:ute)?s?)?\b/i))) minutes = +m[1] * 60 + +m[2];
+  if (!minutes && (m = t.match(/(\d+(?:\.\d+)?)[ \t]*(?:mins?|minutes?|m)\b/i))) minutes = +m[1];
+  if (!minutes && (m = t.match(/(?:duration|time)[ \t]*[:\-]?[ \t]*(\d+(?:\.\d+)?)/i))) minutes = +m[1];
   let kcal = null;
   for (const re of KCAL_RE) { const k = t.match(re); if (k) { kcal = Math.round(num(k[1])); break; } }
 

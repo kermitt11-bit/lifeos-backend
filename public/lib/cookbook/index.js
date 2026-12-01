@@ -118,7 +118,7 @@ export function searchCookbook(q, meals = []) {
 }
 
 const FOOD_EMOJI = [
-  [/sweet potato/, "🍠"], [/fried rice/, "🥡"], [/rice/, "🍚"], [/couscous/, "🥣"], [/bulgur/, "🌾"], [/gnocchi/, "🥔"],
+  [/black pepper|white pepper/, null], [/sweet potato/, "🍠"], [/fried rice/, "🥡"], [/rice/, "🍚"], [/couscous/, "🥣"], [/bulgur/, "🌾"], [/gnocchi/, "🥔"],
   [/ravioli/, "🥟"], [/pasta|penne|spaghetti|fusilli|macaroni|orzo/, "🍝"], [/noodle/, "🍜"], [/wrap|tortilla|taco|pitta|flatbread/, "🌯"],
   [/fries|chips/, "🍟"], [/cherry tomato|tomato/, "🍅"], [/cucumber/, "🥒"], [/lettuce|salad|rocket|spinach/, "🥬"], [/pepper/, "🫑"],
   [/mushroom/, "🍄"], [/carrot/, "🥕"], [/broccoli|cauliflower|green/, "🥦"], [/corn/, "🌽"], [/lemon/, "🍋"], [/avocado/, "🥑"],
@@ -127,7 +127,7 @@ const FOOD_EMOJI = [
 /** Emoji for a carb or veg name ("Mexican rice" → 🍚). */
 export function foodEmoji(name, fallback = "🌿") {
   const t = String(name || "").toLowerCase();
-  for (const [re, e] of FOOD_EMOJI) if (re.test(t)) return e;
+  for (const [re, e] of FOOD_EMOJI) if (re.test(t)) return e || fallback;
   return fallback;
 }
 /** Garnish emoji around a meal's "photo" plate: [carb, veg, veg]. */

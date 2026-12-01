@@ -118,7 +118,6 @@
 .joy-pin-name { font-family: var(--serif); font-size: 17px; font-weight: 500; line-height: 1.15; }
 .joy-pin-tag { font-size: 12.5px; color: var(--ink-2); line-height: 1.35; }
 .joy-pin-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 10px 10px 12px; }
-.joy-pin-cat { font-size: 11px; font-weight: 600; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .joy-adopt {
   display: inline-flex; align-items: center; gap: 3px; height: 28px; padding: 0 10px 0 8px; border-radius: 999px; flex-shrink: 0;
   font-size: 12px; font-weight: 700; background: var(--t-soft); color: var(--t-ink); transition: transform .15s var(--ease);
@@ -268,3 +267,18 @@
   .joy-board { columns: 3; }
   .joy-duo { grid-template-columns: 1fr 1fr; }
 }
+
+/* refinements */
+.joy-pick-plan { margin: 2px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; font-size: 14px; line-height: 1.4; }
+.joy-pick-plan li::marker { color: var(--t-ink); font-weight: 700; }
+.joy-pin-art .joy-pin-cat {
+  position: absolute; z-index: 2; left: 8px; top: 8px; padding: 3px 8px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 700; color: var(--t-ink); white-space: nowrap;
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.joy-pin-five { font-size: 11px; font-weight: 600; color: var(--ink-3); white-space: nowrap; }
+.joy-step:not(:last-child)::after { width: 16px; height: 10px; top: 48px; left: 19px; background: color-mix(in srgb, var(--t) 38%, var(--t-soft)); }
+.joy-step:nth-child(even):not(:last-child)::after { left: 1px; }
+.joy-start-here { margin-top: 8px; align-self: flex-start; }
+.joy-jump { align-self: flex-start; margin: -2px 0 0 48px; text-align: left; }

@@ -27,7 +27,9 @@ export const pantryNames = () => state.pantry.value.map((p) => p.name);
 const base = (slot, date) => ({ ...(ownSlotLog(slot, date) || {}), id: slotLogId(slot, date), date, slot, source: "app" });
 
 /** She chose a different recipe for this slot (swap) — remembered for the day. */
-export function planSlot(slot, recipe, date = dateKey()) {
+export async function planSlot(slot, recipe, date = dateKey()) {
+  const own = ownSlotLog(slot, date);
+  if (own && own.status === "eaten") return own;   // never overwrite something she ate
   return upsert("mealLogs", {
     ...base(slot, date), status: "planned", recipeId: recipe.id, name: recipe.name, portion: recipe.portion,
     kcal: recipe.kcal ?? null, protein: recipe.protein ?? null, hungerBefore: null, fullnessAfter: null, note: "",

@@ -233,3 +233,4 @@
 .home-now-actions .link { white-space: nowrap; }
 .home-mvd .checklist li.done .check-label { text-decoration: none; color: var(--ink); }
 .home-mvd .tick.on { background: var(--lavender); border-color: var(--lavender); }
+.home-wx-calm { font-family: var(--serif); font-size: 21px; line-height: 1.15; margin-top: 10px; color: var(--ink); }

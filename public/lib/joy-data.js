@@ -123,9 +123,9 @@ export function suggestHobbies({ mood, energy = "medium", minutes = 15, category
       }
       if (minutes >= 45 && h.category === "social") score += 0.5;
       const a = mine.get(h.id);
-      if (a) { score += 1.6; why.unshift(`one of yours · level ${a.level || 1}`); }
+      if (a) { score += 1.6; why.unshift("one of yours"); }
       score += seeded(seed + h.id + (mood || "") + energy + minutes) * 1.3;
-      return { hobby: h, score, entry: entryFor(h, minutes), reason: why.slice(0, 2).join(" · ") || "something new to try", adopted: !!a };
+      return { hobby: h, score, entry: entryFor(h, minutes), reason: why.slice(0, 2).join(" · ") || CATEGORY_META[h.category].blurb, adopted: !!a };
     })
     .sort((x, y) => y.score - x.score);
 }

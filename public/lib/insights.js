@@ -301,27 +301,27 @@ export function patterns(s, prev = null) {
   const w = s.word;
 
   const joy = split(rows, (r) => r.joy, (r) => r.moodScore);
-  if (joy.na >= 2 && joy.nb >= 1 && joy.a - joy.b >= 0.8) add("🎨", "Your mood was brighter on days with joy time. Hobbies aren't extra — they're fuel.", "lavender");
+  if (joy.na >= 2 && joy.nb >= 2 && joy.a - joy.b >= 0.8) add("🎨", "Your mood was brighter on days with joy time. Hobbies aren't extra — they're fuel.", "lavender");
 
   const move = split(rows, (r) => r.moved, (r) => r.moodScore);
-  if (move.na >= 2 && move.nb >= 1 && move.a - move.b >= 0.8) add("🌿", "Movement days came with a lighter mood — even the short ones.", "sage");
+  if (move.na >= 2 && move.nb >= 2 && move.a - move.b >= 0.8) add("🌿", "Movement days came with a lighter mood — even the short ones.", "sage");
 
   const sleepCrave = split(rows, (r) => (r.sleepH == null ? null : r.sleepH < 6.5), (r) => r.cravings);
-  if (sleepCrave.na >= 1 && sleepCrave.nb >= 1 && sleepCrave.a > sleepCrave.b && sleepCrave.a >= 0.5)
+  if (sleepCrave.na >= 2 && sleepCrave.nb >= 2 && sleepCrave.a > sleepCrave.b && sleepCrave.a >= 0.5)
     add("🌙", "Short-sleep days had more cravings. That's biology, not willpower — sleep is part of the food plan.", "sky");
 
   const sleepEnergy = split(rows, (r) => (r.sleepH == null ? null : r.sleepH >= 7), (r) => r.energy);
-  if (sleepEnergy.na >= 2 && sleepEnergy.nb >= 1 && sleepEnergy.a - sleepEnergy.b >= 0.6)
+  if (sleepEnergy.na >= 2 && sleepEnergy.nb >= 2 && sleepEnergy.a - sleepEnergy.b >= 0.6)
     add("🛌", "Your energy follows your sleep closely: 7h+ nights gave you steadier days.", "sky");
 
   const reg = split(rows, (r) => r.regular, (r) => r.moodScore);
-  if (reg.na >= 2 && reg.nb >= 1 && reg.a - reg.b >= 0.8) add("🍓", "On days you ate regularly, your mood was steadier.", "peach");
+  if (reg.na >= 2 && reg.nb >= 2 && reg.a - reg.b >= 0.8) add("🍓", "On days you ate regularly, your mood was steadier.", "peach");
 
   const regCrave = split(rows, (r) => r.regular, (r) => r.cravings);
-  if (regCrave.na >= 2 && regCrave.nb >= 1 && regCrave.b - regCrave.a >= 0.5) add("🫖", "Regular meals meant quieter cravings — the rhythm is working.", "peach");
+  if (regCrave.na >= 2 && regCrave.nb >= 2 && regCrave.b - regCrave.a >= 0.5) add("🫖", "Regular meals meant quieter cravings — the rhythm is working.", "peach");
 
   const water = split(rows, (r) => r.waterHit, (r) => r.energy);
-  if (water.na >= 2 && water.nb >= 1 && water.a - water.b >= 0.6) add("💧", "Well-watered days had more energy in them.", "sky");
+  if (water.na >= 2 && water.nb >= 2 && water.a - water.b >= 0.6) add("💧", "Well-watered days had more energy in them.", "sky");
 
   // strongest weekday (needs a few weeks of rhythm)
   if (s.weekday.activeDays >= 6) {
