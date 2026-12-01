@@ -261,3 +261,243 @@ function ReentryCard({ date }) {
     </div>
   </${Card}>`;
 }
+
+/* ───────────── side by side: preset | actual ───────────── */
+
+/** Insert a "now" marker before the first row that starts after now. */
+function withNow(rows, nowMin, keyOf) {
+  if (nowMin == null) return rows;
+  const i = rows.findIndex((r) => hhmmToMinutes(keyOf(r)) > nowMin);
+  const marker = { now: true, key: "now", label: minutesToHHMM(nowMin) };
+  return i < 0 ? [...rows, marker] : [...rows.slice(0, i), marker, ...rows.slice(i)];
+}
+const FLAGS = { moved: ["lav", "moved"], replaced: ["peach", "swapped"], skipped: ["blush", "skipped"] };
+const flagFor = (r) => FLAGS[r.change] || (r.status === "skipped" ? FLAGS.skipped : null);
+const tick = (on) => on && html` <span class="plan-ok">${icon("check", 12)}</span>`;
+
+function SideBySide({ rows, nowMin, pastDay, onOpen }) {
+  const keyOf = (r) => (r.preset && !r.incoming ? r.preset.start : r.start);
+  return html`<div class="plan-sbs">
+    <div class="plan-sbs-head"><span>Preset</span><span>Actual</span></div>
+    ${withNow(rows, nowMin, keyOf).map((r) => r.now
+      ? html`<div key="now" class="plan-now" aria-label="Now"><span>Now · ${r.label}</span></div>`
+      : html`<button key=${r.key} class=${"plan-sbs-row st-" + r.status} onClick=${() => { tap(); onOpen(r); }}>
+          <${PresetCell} r=${r} />
+          <${ActualCell} r=${r} past=${nowMin == null ? pastDay : hhmmToMinutes(r.end) <= nowMin} />
+        </button>`)}
+  </div>`;
+}
+
+function PresetCell({ r }) {
+  if (r.adhoc) return html`<div class="plan-cell pre gap"><span class="plan-time">${r.start}</span><span class="plan-sub">not in the plan</span></div>`;
+  const p = r.preset;
+  const f = r.incoming ? ["sky", `from ${shortDay(p.date)}`] : flagFor(r);
+  const was = !!f;
+  return html`<div class=${`plan-cell pre ${toneOf(p.area)} ${was ? "was" : ""}`}>
+    <span class="plan-time">${r.incoming ? shortDay(p.date) + " " : ""}${p.start}${tick(r.status === "done" && !r.change)}</span>
+    <span class="plan-title"><span class="plan-emo">${p.emoji}</span>${p.title}</span>
+    ${f && html`<span class=${"tag plan-flag " + f[0]}>${f[1]}</span>`}
+    ${p.note && html`<span class="plan-note">✎ ${p.note}</span>`}
+  </div>`;
+}
+
+function ActualCell({ r, past }) {
+  const a = r.actual;
+  if (r.status === "skipped") {
+    return html`<div class="plan-cell act skip"><span class="plan-time">↷ Skipped</span>
+      <span class="plan-sub">${(r.preset || a).reason || "and that's allowed"}</span></div>`;
+  }
+  if (r.away) {
+    return html`<div class="plan-cell act moved"><span class="plan-time">${shortDay(r.away)} · ${a.start}${tick(a.status === "done")}</span>
+      <span class="plan-title">→ ${a.title}</span><span class="plan-sub">moved to ${shortDay(r.away)}</span></div>`;
+  }
+  if (a) {
+    const kind = r.adhoc ? "added" : r.change === "replaced" ? "swap" : "moved";
+    const label = r.adhoc ? "added" : r.change === "replaced" ? "swapped in" : r.incoming ? "moved here" : "moved";
+    return html`<div class=${`plan-cell act ${kind} ${a.status === "done" ? "done" : ""}`}>
+      <span class="plan-time">${a.start}${tick(a.status === "done")}</span>
+      <span class="plan-title"><span class="plan-emo">${a.emoji}</span>${a.title}</span>
+      <span class="plan-sub">${a.status === "done" ? "done · " : ""}${label}</span>
+      ${r.adhoc && a.note && html`<span class="plan-note">✎ ${a.note}</span>`}
+    </div>`;
+  }
+  if (r.status === "done") return html`<div class="plan-cell act ok"><span class="plan-big-ok">${icon("check", 16)}</span><span class="plan-title">Done</span></div>`;
+  return html`<div class=${"plan-cell act same " + (past ? "past" : "")}><span class="plan-sub">${past ? "tap to tick or bend" : "as planned"}</span></div>`;
+}
+
+/* ───────────── timeline: one list, originals with their changes ───────────── */
+
+function TimelineList({ rows, nowMin, onOpen }) {
+  return html`<ol class="plan-tl">
+    ${withNow(rows, nowMin, (r) => r.start).map((r) => r.now
+      ? html`<li key="now" class="plan-tl-now" aria-label="Now"><span class="plan-tl-time">${r.label}</span><span class="plan-tl-nowdot"></span><span class="plan-tl-nowline">now</span></li>`
+      : html`<li key=${r.key} class=${"plan-tl-item st-" + r.status}>
+          <button class="plan-tl-row" onClick=${() => { tap(); onOpen(r); }}>
+            <span class="plan-tl-time">${r.start}<small>${r.end}</small></span>
+            <span class=${"plan-tl-dot " + toneOf((r.actual || r.preset).area)}>${r.status === "done" ? icon("check", 11) : ""}</span>
+            <${TlBody} r=${r} />
+          </button>
+        </li>`)}
+  </ol>`;
+}
+
+function TlBody({ r }) {
+  const o = r.preset || r.actual; // the original (or her own ad-hoc block)
+  const a = r.actual;
+  const was = !!(r.change || r.status === "skipped");
+  let arrow = null;
+  if (r.incoming) arrow = ["moved", `→ moved here from ${shortDay(r.incoming)} ${o.start}`];
+  else if (r.status === "skipped") arrow = ["skip", `↷ skipped${o.reason ? " — " + o.reason : ""}`];
+  else if (r.away) arrow = ["moved", `→ moved to ${shortDay(r.away)} ${a.start}`];
+  else if (r.change === "replaced") arrow = ["swap", `→ swapped for ${a.emoji} ${a.title}${a.start !== o.start ? " · " + a.start : ""}`];
+  else if (r.change === "moved") arrow = ["moved", `→ moved to ${a.start}`];
+  else if (r.adhoc) arrow = ["added", "+ added to your day"];
+  return html`<span class="plan-tl-body">
+    <span class=${"plan-tl-title " + (was ? "was" : "")}><span class="plan-emo">${o.emoji}</span>${o.title}</span>
+    ${r.change === "moved" && !r.incoming && !r.away && html`<span class="plan-tl-hint">planned ${o.start}–${o.end}</span>`}
+    ${!was && !r.adhoc && o.hint && r.status !== "done" && html`<span class="plan-tl-hint">${o.hint}</span>`}
+    ${arrow && html`<span class=${"plan-arrow " + arrow[0]}>${arrow[1]}${a && a.status === "done" && r.change ? " · done ✓" : ""}</span>`}
+    ${o.note && html`<span class="plan-note">✎ ${o.note}</span>`}
+  </span>`;
+}
+
+/* ───────────── the block sheet: done · move · skip · replace · note · undo ───────────── */
+
+const SKIP_REASONS = ["Low energy", "Plans changed", "Rest instead", "Not today", "Ran out of time"];
+
+function statusWords(r) {
+  if (r.incoming) return `Moved here from ${shortDay(r.incoming)}.`;
+  if (r.status === "done") return r.change ? "Adapted and done — that's the skill." : "Done ✓";
+  if (r.status === "skipped") return `Skipped${(r.preset || r.actual).reason ? ` — ${(r.preset || r.actual).reason}` : ""}. Still here, still yours.`;
+  if (r.change === "moved") return r.away ? `Moved to ${shortDay(r.away)} — you adjusted, not failed.` : "Moved — you adjusted, not failed.";
+  if (r.change === "replaced") return "Swapped for something that fit today better.";
+  return "";
+}
+
+function BlockSheet({ row: r, date, onClose }) {
+  const cur = r.actual || r.preset; // what's live right now
+  const [mode, setMode] = useState(null);
+  const [start, setStart] = useState(cur.start);
+  const [end, setEnd] = useState(cur.end);
+  const [reason, setReason] = useState("");
+  const [note, setNote] = useState((r.preset || cur).note || "");
+  const [custom, setCustom] = useState("");
+  const [sure, setSure] = useState(false);
+  const isToday = date === dateKey();
+  const done = r.status === "done";
+  const changed = r.status !== "planned";
+  const len = P.durationOf(cur);
+  const run = async (fn, msg) => { const ev = await fn(); say(ev, msg); onClose(); };
+  const nowMin = nowMinutes();
+  const evening = isToday && nowMin > 18 * 60 ? minutesToHHMM(roundUp(nowMin + 30)) : "18:30";
+  const quick = [
+    hhmmToMinutes(cur.start) + 30 < 1440 && ["+30 min", plus(cur.start, 30)],
+    hhmmToMinutes(cur.start) + 60 < 1440 && ["+1 h", plus(cur.start, 60)],
+    hhmmToMinutes(cur.start) < 18 * 60 && hhmmToMinutes(evening) <= 22 * 60 + 30 && ["This evening", evening],
+    ["Tomorrow", cur.start, dateKey(addDays(parseKey(date), 1))],
+  ].filter(Boolean);
+  const moveTo = (s, d) => run(() => P.moveTo(r.key, s, plus(s, len), d), `Moved to ${d ? shortDay(d) + " " : ""}${s} — original kept`);
+  const ideas = P.REPLACE_IDEAS[cur.area] || P.REPLACE_IDEAS.care;
+  const actions = [
+    !done && ["done", "Done", icon("check", 18), () => run(() => P.markDone(r.key), "Done ✓")],
+    ["move", "Move", icon("clock", 18)],
+    r.status !== "skipped" && ["skip", "Skip", icon("skip", 18)],
+    ["replace", "Replace", icon("swap", 18)],
+    ["note", "Note", icon("note", 18)],
+    changed && ["undo", "Undo", html`<span class="plan-undo-glyph">↺</span>`,
+      () => run(() => P.undo(r.key), r.adhoc ? "Back to planned" : "Back to the original plan 🤍")],
+  ].filter(Boolean);
+
+  return html`<${Sheet} title=${r.adhoc ? "Your block" : "Plan block"} onClose=${onClose}>
+    <div class=${"plan-sheet-hero " + toneOf(cur.area)}>
+      <span class="plan-sheet-emo">${cur.emoji}</span>
+      <div class="plan-sheet-text">
+        <p class="plan-sheet-time">${r.away ? shortDay(r.away) + " · " : ""}${cur.start}–${cur.end} · ${P.areaInfo(cur.area).label}</p>
+        <p class="card-title">${cur.title}</p>
+        ${cur.hint && html`<p class="card-sub">${cur.hint}</p>`}
+      </div>
+    </div>
+    ${r.preset && changed && html`<div class="plan-orig">
+      <p class="kicker">Original plan · always kept</p>
+      <p class="plan-orig-line">${r.preset.emoji} ${r.preset.title} <span class="muted">· ${r.incoming ? shortDay(r.preset.date) + " " : ""}${r.preset.start}–${r.preset.end}</span></p>
+      <p class="muted xs">${statusWords(r)}</p>
+    </div>`}
+    <div class="plan-actions">
+      ${actions.map(([id, label, ico, fn]) => html`<button key=${id} class=${`plan-act act-${id} ${mode === id ? "on" : ""}`}
+        aria-expanded=${fn ? null : mode === id} onClick=${() => { tap(); if (fn) fn(); else setMode(mode === id ? null : id); }}>
+        <span class="plan-act-ico">${ico}</span>${label}</button>`)}
+    </div>
+
+    ${mode === "move" && html`<div class="plan-panel">
+      <p class="plan-panel-copy">Moving keeps the original visible. You're adjusting, not failing.</p>
+      <div class="chip-wrap">${quick.map(([l, s, d]) => html`<button key=${l} class="chip sm" onClick=${() => moveTo(s, d)}>${l}</button>`)}</div>
+      <div class="grid-2">
+        <${Field} label="Start"><input type="time" value=${start} onInput=${(e) => { const v = e.target.value; setStart(v); if (v) setEnd(plus(v, len)); }} /></${Field}>
+        <${Field} label="End"><input type="time" value=${end} onInput=${(e) => setEnd(e.target.value)} /></${Field}>
+      </div>
+      <button class="btn block sage" disabled=${!start} onClick=${() => run(() => P.moveTo(r.key, start, end), `Moved to ${start} — original kept`)}>Move to ${start || "…"}</button>
+    </div>`}
+
+    ${mode === "skip" && html`<div class="plan-panel">
+      <p class="plan-panel-copy">Skipping is information, not failure. It stays on your plan, gently marked.</p>
+      <div class="chip-wrap">${SKIP_REASONS.map((t) => html`<${Chip} key=${t} cls="sm" active=${reason === t} onClick=${() => setReason(reason === t ? "" : t)}>${t}</${Chip}>`)}</div>
+      <textarea rows="2" placeholder="A note for future you (optional)" value=${reason} onInput=${(e) => setReason(e.target.value)}></textarea>
+      <button class="btn block" onClick=${() => run(() => P.skip(r.key, reason), "Skipped — it's still on your plan")}>Skip it gently</button>
+    </div>`}
+
+    ${mode === "replace" && html`<div class="plan-panel">
+      <p class="plan-panel-copy">Swap it for something that fits today. The original stays, labelled.</p>
+      <div class="plan-ideas">${ideas.map((i) => html`<button key=${i.title} class="plan-idea"
+        onClick=${() => run(() => P.replaceWith(r.key, { ...i, area: cur.area }), `Swapped for ${i.title}`)}>
+        <span class="plan-idea-emo">${i.emoji}</span><span class="plan-idea-title">${i.title}</span><small>${i.mins} min</small></button>`)}</div>
+      <form class="plan-inline" onSubmit=${(e) => { e.preventDefault(); if (custom.trim()) run(() => P.replaceWith(r.key, { title: custom }), `Swapped for ${custom.trim()}`); }}>
+        <input placeholder="Or your own…" aria-label="Your own swap" value=${custom} onInput=${(e) => setCustom(e.target.value)} />
+        <button class="btn sm sage" type="submit" disabled=${!custom.trim()}>Swap</button>
+      </form>
+    </div>`}
+
+    ${mode === "note" && html`<div class="plan-panel">
+      <textarea rows="3" placeholder="How did it go? What helped?" aria-label="Note" value=${note} onInput=${(e) => setNote(e.target.value)}></textarea>
+      <button class="btn block" onClick=${() => run(async () => { await P.addNote(r.key, note); }, note.trim() ? "Note saved ✎" : "Note cleared")}>Save note</button>
+    </div>`}
+
+    ${r.adhoc && html`<button class="btn block danger plan-remove" onClick=${() => (sure
+      ? run(async () => { await P.removeBlock(r.key); }, "Removed from your day")
+      : setSure(true))}>${icon("trash", 16)} ${sure ? "Tap again to remove" : "Remove this block"}</button>`}
+  </${Sheet}>`;
+}
+
+/* ───────────── add an ad-hoc block ───────────── */
+
+function AddSheet({ date, onClose }) {
+  const isToday = date === dateKey();
+  const s0 = isToday ? minutesToHHMM(Math.min(roundUp(nowMinutes()), 23 * 60)) : "12:00";
+  const [title, setTitle] = useState("");
+  const [emoji, setEmoji] = useState("");
+  const [area, setArea] = useState("joy");
+  const [start, setStart] = useState(s0);
+  const [end, setEnd] = useState(plus(s0, 30));
+  async function save() {
+    if (!title.trim()) return;
+    await P.addBlock(date, { title, area, start, end, ...(emoji ? { emoji } : {}) });
+    say(null, "Added to your day ✨");
+    onClose();
+  }
+  return html`<${Sheet} title="Add to your day" onClose=${onClose}
+    actions=${html`<button class="link" disabled=${!title.trim()} onClick=${save}>Add</button>`}>
+    <p class="muted small">Extra things go on your actual timeline — the preset plan isn't touched.</p>
+    <${Field} label="What"><input value=${title} placeholder="e.g. Coffee with a friend" onInput=${(e) => { setTitle(e.target.value); setEmoji(""); }} /></${Field}>
+    <div class="field"><span class="field-label">Area</span>
+      <div class="chip-wrap">${P.AREAS.map((a) => html`<${Chip} key=${a.id} cls="sm" active=${area === a.id} onClick=${() => setArea(a.id)}>${a.emoji} ${a.label}</${Chip}>`)}</div>
+    </div>
+    <div class="field"><span class="field-label">Ideas</span>
+      <div class="chip-wrap">${(P.REPLACE_IDEAS[area] || []).slice(0, 4).map((i) => html`<button key=${i.title} class="chip sm"
+        onClick=${() => { tap(); setTitle(i.title); setEmoji(i.emoji); setEnd(plus(start, i.mins || 30)); }}>${i.emoji} ${i.title}</button>`)}</div>
+    </div>
+    <div class="grid-2">
+      <${Field} label="Start"><input type="time" value=${start} onInput=${(e) => { const v = e.target.value; if (v) { setEnd(plus(v, Math.max(5, hhmmToMinutes(end) - hhmmToMinutes(start)))); setStart(v); } }} /></${Field}>
+      <${Field} label="End"><input type="time" value=${end} onInput=${(e) => setEnd(e.target.value)} /></${Field}>
+    </div>
+    <button class="btn block sage" disabled=${!title.trim()} onClick=${save}>Add to ${isToday ? "today" : shortDay(date)}</button>
+  </${Sheet}>`;
+}
