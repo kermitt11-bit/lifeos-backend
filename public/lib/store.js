@@ -113,14 +113,21 @@ export const byId = (collection, id) => state[collection].value.find((x) => x.id
 export function getDay(key = dateKey()) {
   return state.days.value.find((d) => d.id === key) || { id: key };
 }
-export async function updateDay(patch, key = dateKey()) {
-  const cur = getDay(key);
-  return upsert("days", { ...cur, ...patch, id: key });
+// Day writes are queued so rapid taps (e.g. "+ glass" twice) never read a stale record.
+let dayQueue = Promise.resolve();
+/** Merge a patch (object, or fn(current) → object) into a day record. */
+export function updateDay(patch, key = dateKey()) {
+  const run = () => {
+    const cur = getDay(key);
+    const p = typeof patch === "function" ? patch(cur) : patch;
+    return upsert("days", { ...cur, ...p, id: key });
+  };
+  dayQueue = dayQueue.then(run, run);
+  return dayQueue;
 }
 /** Add to a numeric field on a day record (e.g. waterMl). */
-export async function bumpDay(field, amount, key = dateKey()) {
-  const cur = getDay(key);
-  return updateDay({ [field]: Math.max(0, (Number(cur[field]) || 0) + amount) }, key);
+export function bumpDay(field, amount, key = dateKey()) {
+  return updateDay((cur) => ({ [field]: Math.max(0, (Number(cur[field]) || 0) + amount) }), key);
 }
 
 /* ───────────── import / export ───────────── */
